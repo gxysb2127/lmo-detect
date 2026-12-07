@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>低钼生铁检测 · 建表向导</title>
+<style>
+  :root{
+    --ink:#12212e; --ink2:#3c5164; --ink3:#6b7f91;
+    --accent:#1f4e79; --ok:#1a6b4f; --warn:#a35b00;
+    --line:#d8e2ec; --bg:#f4f7fa; --card:#fff;
+    --radius:10px;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink);
+    font-size:15px; line-height:1.65;
+    -webkit-text-size-adjust:100%;
+    padding:16px 14px 48px;
+  }
+  .wrap{max-width:640px;margin:0 auto}
+  header{text-align:center;padding:8px 0 20px}
+  header h1{font-size:20px;margin:0 0 6px;letter-spacing:.3px}
+  header p{margin:0;color:var(--ink3);font-size:13px}
+
+  .status{
+    display:flex;align-items:center;gap:10px;
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;
+    box-shadow:0 1px 2px rgba(18,33,46,.04);
+  }
+  .dot{width:11px;height:11px;border-radius:50%;flex:none;background:var(--ink3)}
+  .dot.checking{background:#c9a227;animation:pulse 1.2s infinite}
+  .dot.missing{background:#c0392b}
+  .dot.ready{background:var(--ok)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .status b{font-size:15px}
+  .status span{color:var(--ink3);font-size:13px;margin-left:auto}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:20px 18px;margin-bottom:14px;
+    box-shadow:0 1px 2px rgba(18,33,46,.04);
+  }
+  .card.done{border-color:#b6e0c9;background:#f3fbf6}
+  .step{display:flex;gap:12px;margin-bottom:18px}
+  .step:last-child{margin-bottom:0}
+  .num{
+    flex:none;width:26px;height:26px;border-radius:50%;
+    background:var(--accent);color:#fff;font-size:14px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;
+    margin-top:2px;
+  }
+  .step-body{flex:1;min-width:0}
+  .step-body h3{margin:0 0 4px;font-size:15px;font-weight:600}
+  .step-body p{margin:0 0 10px;color:var(--ink2);font-size:13.5px}
+
+  .btn{
+    display:block;width:100%;border:0;cursor:pointer;
+    font-family:inherit;font-size:16px;font-weight:600;
+    padding:14px 18px;border-radius:9px;
+    background:var(--accent);color:#fff;
+    transition:transform .08s,opacity .15s;
+    text-align:center;text-decoration:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.ghost{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+  .btn.ok{background:var(--ok)}
+  .btn[disabled]{opacity:.5;cursor:default}
+  .btn-row{display:flex;flex-direction:column;gap:9px}
+
+  .hint{
+    margin-top:10px;padding:10px 12px;border-radius:8px;
+    background:#fff8ec;border:1px solid #f0dcb8;
+    color:var(--warn);font-size:13px;line-height:1.6;
+  }
+  .hint b{font-weight:600}
+
+  .sqlbox{
+    margin-top:12px;border:1px solid var(--line);border-radius:8px;
+    background:#fbfcfd;overflow:hidden;
+  }
+  .sqlbox summary{
+    cursor:pointer;padding:10px 12px;font-size:13px;color:var(--ink3);
+    list-style:none;user-select:none;
+  }
+  .sqlbox summary::-webkit-details-marker{display:none}
+  .sqlbox summary::before{content:"▸ ";color:var(--ink3)}
+  .sqlbox[open] summary::before{content:"▾ "}
+  .sqlbox textarea{
+    display:block;width:100%;height:220px;border:0;border-top:1px solid var(--line);
+    padding:12px;font-family:var(--mono);font-size:12px;line-height:1.55;
+    background:#fff;color:var(--ink2);resize:vertical;
+  }
+  .sqlbox textarea:focus{outline:2px solid #a8c7e8;outline-offset:-2px}
+
+  .foot{
+    text-align:center;color:var(--ink3);font-size:12.5px;
+    margin-top:22px;line-height:1.7;
+  }
+  .foot a{color:var(--accent)}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:rgba(18,33,46,.92);color:#fff;font-size:14px;
+    padding:11px 20px;border-radius:22px;opacity:0;pointer-events:none;
+    transition:opacity .22s,transform .22s;z-index:99;max-width:86vw;
+    text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .link-back{
+    display:block;text-align:center;margin-top:12px;
+    color:var(--accent);font-size:14px;text-decoration:none;
+    padding:10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>低钼生铁检测 · 建表向导</h1>
+    <p>只需要做一次，做完就能多人共享</p>
+  </header>
+
+  <div class="status">
+    <span class="dot checking" id="dot"></span>
+    <b id="statusTitle">正在检查…</b>
+    <span id="statusTime"></span>
+  </div>
+
+  <div class="card" id="mainCard">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="step-body">
+        <h3>复制建表语句</h3>
+        <p>点下面的按钮，语句会自动进剪贴板。</p>
+        <button class="btn" type="button" id="btnCopy">复制建表语句</button>
+        <details class="sqlbox">
+          <summary>看不到复制成功？点这里手动复制</summary>
+          <textarea id="sqlText" readonly spellcheck="false"></textarea>
+        </details>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">2</div>
+      <div class="step-body">
+        <h3>打开 Supabase 建表页</h3>
+        <p>会新开一个页面，如果还没登录，用你平时登 Supabase 的账号登一下。</p>
+        <a class="btn ghost" id="btnOpen" href="https://supabase.com/dashboard/project/gniwmbfpntgqguubxwwj/sql/new" target="_blank" rel="noopener noreferrer">打开 Supabase</a>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">3</div>
+      <div class="step-body">
+        <h3>粘贴，点 Run</h3>
+        <p>在空白编辑框里粘贴（Ctrl+V，手机长按「粘贴」），然后点右下角绿色 <b>Run</b> 按钮。看到 <code>Success. No rows returned</code> 就成了。</p>
+        <div class="hint">这一步必须你点一下：Supabase 的建表权限只对后台登录的人开放，程序密钥只能读写数据、建不了表。这是唯一需要你动手的地方，其余我都配好了。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card done" id="doneCard" style="display:none">
+    <div class="step">
+      <div class="num" style="background:var(--ok)">✓</div>
+      <div class="step-body">
+        <h3>建好了</h3>
+        <p>表已经建好，现在可以回去用了。</p>
+        <button class="btn ok" type="button" onclick="location.href='./'">打开低钼生铁检测</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    本页面每 4 秒自动检查一次，建好后会自动变成绿色。<br>
+    只新建 <code>lmo_records</code> 一张表，不改动异常填报系统的任何数据。
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var BASE = "https://gniwmbfpntgqguubxwwj.supabase.co";
+  var KEY = "sb_publishable_a5C8NQ3_cnk5PPvU7P25Uw_IoCVsxUf";
+
+  var SQL = [
+    "-- 低钼生铁检测 · 建表脚本（整段粘贴后点 Run）",
+    "",
+    "create table if not exists lmo_records (",
+    "  id             text primary key,",
+    "  user_id        uuid references users(id) on delete set null,",
+    "  date           text,",
+    "  car_no         text,",
+    "  supplier       text,",
+    "  draw_no        text,",
+    "  weight         text,",
+    "  samples        jsonb,",
+    "  sample_count   integer,",
+    "  avg_val        numeric(8,3),",
+    "  min_val        numeric(8,3),",
+    "  max_val        numeric(8,3),",
+    "  range_val      numeric(8,3),",
+    "  judge          text,",
+    "  sampler        text,",
+    "  tester         text,",
+    "  buyer          text,",
+    "  photo          boolean,",
+    "  remark         text,",
+    "  first_input_at text,",
+    "  submitted_at   text,",
+    "  created_by     text,",
+    "  created_at     timestamptz default now()",
+    ");",
+    "",
+    "alter table lmo_records enable row level security;",
+    "",
+    "drop policy if exists lmo_admin_all on lmo_records;",
+    "create policy lmo_admin_all on lmo_records for all",
+    "  using (auth.uid() in (select id from users where role = 'admin' and approved = true));",
+    "",
+    "drop policy if exists lmo_own_all on lmo_records;",
+    "create policy lmo_own_all on lmo_records for all",
+    "  using (auth.uid() = user_id)",
+    "  with check (auth.uid() = user_id);",
+    "",
+    "create index if not exists idx_lmo_date on lmo_records(date);",
+    "create index if not exists idx_lmo_user on lmo_records(user_id);",
+    "create index if not exists idx_lmo_submitted on lmo_records(submitted_at);"
+  ].join("\n");
+
+  var $ = function (id) { return document.getElementById(id); };
+  var timer = null;
+
+  $("sqlText").value = SQL;
+
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._h);
+    t._h = setTimeout(function () { t.classList.remove("show"); }, 2200);
+  }
+
+  function setStatus(kind, title, sub) {
+    $("dot").className = "dot " + kind;
+    $("statusTitle").textContent = title;
+    $("statusTime").textContent = sub || "";
+  }
+
+  function check() {
+    var url = BASE + "/rest/v1/lmo_records?select=id&limit=1";
+    return fetch(url, {
+      headers: { "apikey": KEY, "Authorization": "Bearer " + KEY }
+    }).then(function (r) {
+      if (r.status === 404) { setStatus("missing", "还没建表", "请按下面三步操作"); return false; }
+      if (r.ok) { setStatus("ready", "已建好，可以使用", "可以关闭本页"); return true; }
+      setStatus("missing", "检查异常（HTTP " + r.status + "）", "");
+      return false;
+    }).catch(function () {
+      setStatus("missing", "网络不通", "检查一下网络");
+      return false;
+    });
+  }
+
+  function apply(ready) {
+    if (ready) {
+      $("mainCard").style.display = "none";
+      $("doneCard").style.display = "";
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); resolve(); }
+      catch (e) { reject(e); }
+      document.body.removeChild(ta);
+    });
+  }
+
+  $("btnCopy").addEventListener("click", function () {
+    copyText(SQL).then(function () {
+      toast("已复制，去 Supabase 粘贴就行");
+      $("btnCopy").textContent = "✓ 已复制";
+      setTimeout(function () { $("btnCopy").textContent = "复制建表语句"; }, 2600);
+    }).catch(function () {
+      toast("自动复制失败，请点下面「手动复制」");
+      var d = document.querySelector(".sqlbox");
+      if (d) d.open = true;
+      $("sqlText").select();
+    });
+  });
+
+  $("sqlText").addEventListener("focus", function () { this.select(); });
+
+  check().then(apply);
+  timer = setInterval(function () { check().then(apply); }, 4000);
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) check().then(apply);
+  });
+})();
+</script>
+</body>
+</html>
