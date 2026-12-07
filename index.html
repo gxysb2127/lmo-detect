@@ -1,0 +1,1960 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>低钼生铁检测记录 · 验收班（云端版）</title>
+<style>
+  :root{
+    --canvas:#eef1f4;
+    --surface:#ffffff;
+    --ink:#12212e;
+    --ink-2:#51636f;
+    --ink-3:#8394a0;
+    --line:#d3dbe2;
+    --line-strong:#9fb0bd;
+    --accent:#1f4e79;
+    --accent-ink:#ffffff;
+    --accent-soft:#e3ecf4;
+    --ok:#1a6b4f;
+    --ok-soft:#e2f1ea;
+    --warn:#a45b12;
+    --warn-soft:#fbefdf;
+    --bad:#a5281f;
+    --bad-soft:#fbe6e4;
+    --radius:4px;
+    --radius-lg:6px;
+    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+    --font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+    --focus:#2f7dc4;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--font);
+    background:var(--canvas);
+    color:var(--ink);
+    font-size:16px;
+    line-height:1.55;
+    -webkit-text-size-adjust:100%;
+    padding-bottom:80px;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 clamp(10px,3vw,24px)}
+  h1,h2,h3{margin:0;font-weight:650;letter-spacing:.01em}
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{
+    background:var(--accent);
+    color:var(--accent-ink);
+    position:sticky;top:0;z-index:30;
+    box-shadow:0 1px 0 rgba(0,0,0,.12);
+  }
+  .topbar .wrap{display:flex;align-items:center;gap:var(--sp-3);padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+  .topbar h1{font-size:17px;white-space:nowrap}
+  .topbar .sub{font-size:12px;opacity:.72;border-left:1px solid rgba(255,255,255,.35);padding-left:10px;white-space:nowrap}
+  .topbar .spacer{flex:1}
+  .stat{
+    display:flex;align-items:baseline;gap:6px;
+    background:rgba(255,255,255,.13);
+    border:1px solid rgba(255,255,255,.2);
+    border-radius:var(--radius);
+    padding:3px 9px;
+    font-size:12px;
+    white-space:nowrap;
+  }
+  .stat b{font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums}
+
+  /* ---------- 页签 ---------- */
+  .tabs{
+    background:var(--surface);
+    border-bottom:1px solid var(--line);
+    position:sticky;top:var(--topbar-h,48px);z-index:20;
+  }
+  .tabs .wrap{display:flex;gap:2px;padding:0}
+  .tabs button{
+    appearance:none;background:none;border:0;border-bottom:2px solid transparent;
+    padding:12px 16px;font-size:15px;font-family:inherit;color:var(--ink-2);
+    cursor:pointer;font-weight:500;
+  }
+  .tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:650}
+  .tabs button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+
+  main{padding-top:var(--sp-4)}
+  .panel{display:none}
+  .panel.is-on{display:block}
+
+  /* ---------- 卡片 ---------- */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius-lg);
+    margin-bottom:var(--sp-4);
+    overflow:hidden;
+  }
+  .card-hd{
+    display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;
+    padding:10px var(--sp-4);
+    border-bottom:1px solid var(--line);
+    background:#f7f9fa;
+  }
+  .card-hd h2{font-size:14px;letter-spacing:.02em}
+  .card-hd .hint{font-size:12px;color:var(--ink-3)}
+  .card-hd .spacer{flex:1}
+  .card-bd{padding:var(--sp-4)}
+
+  /* ---------- 表单 ---------- */
+  .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:var(--sp-3)}
+  .fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .fld > span{font-size:12px;color:var(--ink-2);letter-spacing:.02em}
+  .fld > span .req{color:var(--bad)}
+  input[type=text],input[type=number],input[type=date],select,textarea{
+    font-family:inherit;font-size:16px;color:var(--ink);
+    background:var(--surface);
+    border:1px solid var(--line-strong);
+    border-radius:var(--radius);
+    padding:9px 10px;
+    width:100%;min-width:0;
+  }
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--focus);outline-offset:-1px;border-color:var(--focus)}
+  input[type=number]{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  textarea{resize:vertical;min-height:56px}
+
+  /* ---------- 样本格 ---------- */
+  .sample-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(76px,1fr));
+    gap:6px;
+  }
+  .cell{
+    position:relative;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:#fbfcfd;
+    padding:14px 4px 4px;
+    text-align:center;
+    transition:background .12s ease,border-color .12s ease;
+  }
+  .cell .idx{
+    position:absolute;top:2px;left:5px;
+    font-family:var(--mono);font-size:10px;color:var(--ink-3);
+    font-variant-numeric:tabular-nums;
+  }
+  .cell input{
+    border:0;border-bottom:1px solid #cfd9e1;background:transparent;padding:0 0 1px;
+    font-family:var(--mono);font-size:16px;text-align:center;
+    font-variant-numeric:tabular-nums;
+    width:100%;border-radius:0;
+  }
+  .cell input:focus{outline:none;border-bottom-color:var(--focus)}
+  .cell.is-filled input{border-bottom-color:transparent}
+  .cell:focus-within{border-color:var(--focus);box-shadow:0 0 0 1px var(--focus);background:#fff}
+  .cell.is-filled{background:var(--accent-soft);border-color:#b9cfe2}
+  .cell.is-out{background:var(--bad-soft);border-color:#e0b3ae}
+
+  .live{
+    display:flex;flex-wrap:wrap;gap:var(--sp-4);
+    margin-top:var(--sp-3);
+    padding-top:var(--sp-3);
+    border-top:1px dashed var(--line);
+    font-size:13px;color:var(--ink-2);
+  }
+  .live span b{
+    font-family:var(--mono);font-size:16px;color:var(--ink);
+    font-variant-numeric:tabular-nums;
+  }
+  .live .judge{font-weight:650}
+  .live .judge.ok{color:var(--ok)}
+  .live .hint-inline{font-style:normal;font-size:12px;color:var(--ink-3);margin-left:2px;font-family:var(--mono)}
+  .explain{font-size:12px;color:var(--ink-3);margin:var(--sp-2) 0 0;line-height:1.6}
+  .live .judge.bad{color:var(--bad)}
+
+  /* ---------- 按钮 ---------- */
+  .btn{
+    appearance:none;font-family:inherit;font-size:15px;
+    border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);
+    border-radius:var(--radius);padding:9px 14px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;
+    min-height:40px;
+  }
+  .btn:hover{background:#f4f7f9}
+  .btn:active{transform:translateY(1px)}
+  .btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+  .btn-primary:hover{background:#183d5f}
+  .btn-sm{font-size:13px;padding:5px 10px;min-height:32px}
+  .btn-danger{color:var(--bad);border-color:#dbb3af}
+  .btn-danger:hover{background:var(--bad-soft)}
+  .actions{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center}
+  .actions .spacer{flex:1}
+  .submit-bar{
+    position:sticky;bottom:0;
+    background:linear-gradient(to top,var(--canvas) 62%,rgba(238,241,244,0));
+    padding:12px 0 16px;
+    display:flex;gap:var(--sp-2);
+  }
+  .submit-bar .btn{flex:1;justify-content:center;font-size:16px;min-height:48px}
+
+  /* ---------- 提示 ---------- */
+  .note{
+    display:flex;gap:8px;
+    font-size:13px;line-height:1.6;
+    border-left:3px solid var(--line-strong);
+    padding:8px 0 8px 10px;
+    color:var(--ink-2);
+    margin:0 0 var(--sp-3);
+  }
+  .note.is-warn{border-left-color:var(--warn);background:var(--warn-soft);padding-right:10px;border-radius:0 var(--radius) var(--radius) 0}
+  .note.is-bad{border-left-color:var(--bad);background:var(--bad-soft);padding-right:10px;border-radius:0 var(--radius) var(--radius) 0;color:#6d1a14}
+  .note.is-ok{border-left-color:var(--ok);background:var(--ok-soft);padding-right:10px;border-radius:0 var(--radius) var(--radius) 0}
+  .msg{font-size:13px;min-height:20px;color:var(--ink-2)}
+  .msg.bad{color:var(--bad);font-weight:600}
+  .msg.ok{color:var(--ok);font-weight:600}
+
+  /* ---------- 台账 ---------- */
+  .ledger-tools{
+    display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;
+    padding:var(--sp-3) var(--sp-4);
+    border-bottom:1px solid var(--line);
+    background:#f7f9fa;
+  }
+  .ledger-tools input[type=text]{max-width:190px;font-size:14px;padding:7px 9px}
+  .ledger-tools .spacer{flex:1}
+  .ledger-tools select{max-width:168px;font-size:14px;padding:7px 9px;width:auto}
+  .ledger-tools input[type=date]{font-size:14px;padding:7px 9px;width:auto}
+  .ledger-sum{padding:9px var(--sp-4);background:#f2f6f9;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+  .ledger-sum b{font-family:var(--mono);color:var(--ink);font-variant-numeric:tabular-nums;font-weight:700}
+  .rec{border-bottom:1px solid var(--line)}
+  .rec:last-child{border-bottom:0}
+  .rec summary{
+    list-style:none;cursor:pointer;
+    display:grid;
+    grid-template-columns:84px minmax(0,1fr) auto;
+    gap:var(--sp-3);
+    align-items:center;
+    padding:11px var(--sp-4);
+  }
+  .rec summary::-webkit-details-marker{display:none}
+  .rec summary:hover{background:#f7f9fa}
+  .rec .d{font-family:var(--mono);font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .rec .main{min-width:0}
+  .rec .t1{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rec .t2{font-size:12px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rec .val{text-align:right}
+  .rec .val b{display:block;font-family:var(--mono);font-size:17px;font-variant-numeric:tabular-nums;line-height:1.25}
+  .rec .val small{font-size:11px;color:var(--ink-3)}
+  .rec .val small.is-bad{color:var(--bad);font-weight:600}
+  .rec .val small.is-ok{color:var(--ok);font-weight:600}
+  .rec-bd{padding:0 var(--sp-4) var(--sp-4);background:#fbfcfd}
+  .rec-bd .samples{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));
+    gap:4px;margin:var(--sp-2) 0 var(--sp-3);
+  }
+  .rec-bd .samples div{
+    font-family:var(--mono);font-size:12px;
+    background:var(--surface);border:1px solid var(--line);border-radius:3px;
+    padding:3px 4px;text-align:center;font-variant-numeric:tabular-nums;
+  }
+  .rec-bd .samples div i{display:block;font-style:normal;font-size:9px;color:var(--ink-3);font-family:var(--font)}
+  .empty{padding:var(--sp-6) var(--sp-4);text-align:center;color:var(--ink-3);font-size:14px}
+
+  /* ---------- 设置 ---------- */
+  .setting-row{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:flex-end;margin-bottom:var(--sp-3)}
+  .setting-row .fld{flex:1 1 200px}
+  .sep{height:1px;background:var(--line);margin:var(--sp-4) 0}
+
+  /* ---------- 浮层 ---------- */
+  dialog{
+    border:1px solid var(--line-strong);border-radius:var(--radius-lg);
+    padding:0;max-width:min(460px,92vw);width:100%;
+    box-shadow:0 12px 40px rgba(18,33,46,.22);
+  }
+  dialog::backdrop{background:rgba(18,33,46,.42)}
+  .dlg-hd{padding:14px var(--sp-4);border-bottom:1px solid var(--line);font-weight:650;font-size:15px}
+  .dlg-bd{padding:var(--sp-4);font-size:14px;color:var(--ink-2)}
+  .dlg-ft{padding:var(--sp-3) var(--sp-4);border-top:1px solid var(--line);display:flex;gap:var(--sp-2);justify-content:flex-end}
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(12px);
+    background:#12212e;color:#fff;font-size:14px;
+    padding:10px 18px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;
+    z-index:60;max-width:88vw;text-align:center;
+  }
+  .toast.is-on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:560px){
+    .rec summary{grid-template-columns:minmax(0,1fr) auto;padding:10px var(--sp-3)}
+    .rec .d{display:none}
+    .card-bd{padding:var(--sp-3)}
+    .topbar .sub{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+  }
+  @media print{
+    .topbar,.tabs,.submit-bar,.ledger-tools,.ledger-sum,.actions,.no-print{display:none!important}
+    body{background:#fff;padding:0;font-size:12pt}
+    .card{border:1px solid #000;break-inside:avoid}
+    .panel{display:none!important}
+    .panel.is-on{display:block!important}
+  }
+  /* ---------- 云端登录 ---------- */
+  .auth-mask{
+    position:fixed;inset:0;z-index:200;background:var(--canvas);
+    display:flex;align-items:center;justify-content:center;padding:var(--sp-4);overflow:auto;
+  }
+  .auth-mask.is-off{display:none}
+  .auth-card{
+    width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius-lg);padding:var(--sp-5);box-shadow:0 2px 14px rgba(18,33,46,.08);
+  }
+  .auth-brand{border-bottom:1px solid var(--line);padding-bottom:var(--sp-4);margin-bottom:var(--sp-4)}
+  .auth-brand h2{margin:0 0 4px;font-size:20px;letter-spacing:.5px}
+  .auth-brand p{margin:0;font-size:12.5px;color:var(--ink-3)}
+  .auth-card .fld{display:block;margin-bottom:var(--sp-3)}
+  .auth-card .fld span{display:block;font-size:12.5px;color:var(--ink-2);margin-bottom:6px}
+  .auth-card .fld input{
+    width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);
+    border-radius:var(--radius);background:#fbfcfd;color:var(--ink);
+  }
+  .auth-card .fld input:focus{outline:none;border-color:var(--focus);background:#fff}
+  .btn-block{display:block;width:100%;padding:11px;font-size:15px;margin-top:var(--sp-2)}
+  .auth-msg{min-height:18px;margin:var(--sp-2) 0 0;font-size:13px;color:var(--bad)}
+  .auth-msg.is-ok{color:var(--ok)}
+  .auth-tip{margin:var(--sp-3) 0;font-size:12px;color:var(--ink-3);line-height:1.65}
+  .auth-sep{display:flex;align-items:center;gap:8px;margin:var(--sp-3) 0;color:var(--ink-3);font-size:11.5px}
+  .auth-sep::before,.auth-sep::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* ---------- 顶栏用户区 ---------- */
+  .who{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)}
+  .who b{font-weight:600;color:var(--ink)}
+  .who i{font-style:normal;font-size:11px;padding:1px 5px;border-radius:2px;background:var(--accent-soft);color:var(--accent)}
+  .who i.is-admin{background:var(--warn-soft);color:var(--warn)}
+  .who .lnk{background:none;border:none;padding:0;font-size:12.5px;color:var(--ink-3);cursor:pointer;text-decoration:underline}
+  .sync-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink-3);margin-right:5px;vertical-align:middle}
+  .sync-dot.ok{background:var(--ok)}
+  .sync-dot.warn{background:var(--warn)}
+  .sync-dot.bad{background:var(--bad)}
+  .topbar .who{color:rgba(255,255,255,.8)}
+  .topbar .who b{color:#fff}
+  .topbar .who i{background:rgba(255,255,255,.2);color:#fff}
+  .topbar .who i.is-admin{background:rgba(255,214,140,.28);color:#ffe9c4}
+  .topbar .who .lnk{color:rgba(255,255,255,.72)}
+  .topbar .sync-dot{background:rgba(255,255,255,.45)}
+  .topbar .sync-dot.ok{background:#6fd6a2}
+  .topbar .sync-dot.warn{background:#ffc46b}
+  .topbar .sync-dot.bad{background:#ff8f82}
+</style>
+</head>
+<body>
+
+<div class="auth-mask" id="authMask">
+  <div class="auth-card">
+    <div id="initBar" style="display:none;align-items:center;gap:10px;background:#fff8ec;border:1px solid #f0dcb8;border-radius:9px;padding:10px 12px;margin-bottom:14px;font-size:13px;color:#8a5000;line-height:1.5">
+      <span>云端还没初始化，现在登录会同步失败</span>
+      <button type="button" onclick="window.open('setup.html','_blank')" style="margin-left:auto;flex:none;color:#fff;background:#a35b00;border:0;cursor:pointer;font-family:inherit;padding:6px 12px;border-radius:7px;font-weight:600;font-size:13px;white-space:nowrap">去初始化</button>
+    </div>
+    <div class="auth-brand">
+      <h2>低钼生铁检测</h2>
+      <p>沙钢永兴特钢 · 技术质量处验收班</p>
+    </div>
+    <label class="fld"><span>邮箱</span><input type="email" id="aEmail" autocomplete="username" inputmode="email" placeholder="与异常填报系统同一账号"></label>
+    <label class="fld"><span>密码</span><input type="password" id="aPwd" autocomplete="current-password"></label>
+    <button class="btn btn-primary btn-block" type="button" id="btnLogin">登录</button>
+    <p class="auth-msg" id="authMsg"></p>
+    <p class="auth-tip">用「异常信息填报系统」的账号直接登录，不用重新注册。检测人员登录后只能看自己的记录，管理员（文书）能看到全部人的记录。</p>
+    <div class="auth-sep">或者</div>
+    <button class="btn btn-block" type="button" id="btnOffline">离线模式（只存本机，不联网）</button>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="wrap">
+    <h1>低钼生铁检测记录</h1>
+    <span class="sub">验收班 · 手持X荧光仪</span>
+    <span class="spacer"></span>
+    <span class="stat">今日已检 <b id="statCars">0</b> 车</span>
+    <span class="stat">本车样本 <b id="statSamples">0/27</b></span>
+        <span class="stat">平均值 <b id="statAvg">—</b></span>
+    <span class="who" id="whoBox">
+      <span><span class="sync-dot" id="syncDot"></span><span id="syncTxt">离线</span></span>
+      <b id="whoName">—</b><i id="whoRole">离线</i>
+      <button class="lnk" type="button" id="btnLogout">退出</button>
+    </span>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="功能切换">
+  <div class="wrap" role="tablist">
+    <button role="tab" id="tabbtn-entry" aria-controls="panel-entry" aria-selected="true">数据录入</button>
+    <button role="tab" id="tabbtn-ledger" aria-controls="panel-ledger" aria-selected="false">检测台账</button>
+    <button role="tab" id="tabbtn-setting" aria-controls="panel-setting" aria-selected="false">设置与导出</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ============ 录入 ============ -->
+  <section class="panel is-on" id="panel-entry" role="tabpanel" aria-labelledby="tabbtn-entry">
+    <div class="card">
+      <div class="card-hd">
+        <h2>车辆信息</h2>
+        <span class="hint">按抽号结果逐车录入</span>
+      </div>
+      <div class="card-bd">
+        <div class="fields">
+          <label class="fld"><span>车号 <i class="req">*</i></span><input type="text" id="fCarNo" placeholder="豫E12345" autocomplete="off"></label>
+          <label class="fld"><span>供货单位 <i class="req">*</i></span><input type="text" id="fSupplier" list="supplierList" placeholder="选择或填写" autocomplete="off"></label>
+          <label class="fld"><span>抽号编号 <i class="req">*</i></span><input type="text" id="fDrawNo" placeholder="办公室抽取的检测编号" autocomplete="off"></label>
+          <label class="fld"><span>净重（吨）</span><input type="text" id="fWeight" inputmode="decimal" placeholder="选填" autocomplete="off"></label>
+          <label class="fld"><span>取样人员</span><input type="text" id="fSampler" autocomplete="off"></label>
+          <label class="fld"><span>检测人员</span><input type="text" id="fTester" autocomplete="off"></label>
+          <label class="fld"><span>采购人员</span><input type="text" id="fBuyer" autocomplete="off"></label>
+          <label class="fld"><span>检测日期</span><input type="date" id="fDate"></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>样本检测值</h2>
+        <span class="hint" id="sampleHint">每车至少 27 个样品，保留 3 位小数</span>
+        <span class="spacer"></span>
+        <button class="btn btn-sm" type="button" id="btnAddSample">+ 增加样本</button>
+        <button class="btn btn-sm" type="button" id="btnClearSamples">清空</button>
+      </div>
+      <div class="card-bd">
+        <p class="note" id="pasteNote">每测一点立即录入。可在一个格子里粘贴多行数值，自动分配到后续格子。</p>
+        <div class="sample-grid" id="sampleGrid"></div>
+        <div class="live">
+          <span>已填 <b id="liveCount">0</b>/<b id="liveTotal">27</b></span>
+          <span>平均值 <b id="liveAvg">—</b></span>
+          <span>波动范围 <b id="liveRange">—</b><i class="hint-inline" id="liveRangeHint"></i></span>
+          <span class="judge" id="liveOor"></span>
+          <span class="judge" id="liveJudge"></span>
+        </div>
+        <p class="explain">平均值＝把 27 个数加起来除以个数，就是这车的结算数据；波动范围＝最高值减最低值，越小说明各点位测出来的数越接近。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><h2>留痕与签字</h2></div>
+      <div class="card-bd">
+        <label class="fld" style="flex-direction:row;align-items:center;gap:10px;margin-bottom:12px">
+          <input type="checkbox" id="fPhoto" style="width:20px;height:20px;flex:0 0 auto">
+          <span style="font-size:14px">已拍照上传无人计量系统留痕</span>
+        </label>
+        <label class="fld"><span>备注（异常情况、复检说明等）</span><textarea id="fRemark" rows="2" placeholder="选填"></textarea></label>
+        <p class="msg" id="submitMsg"></p>
+      </div>
+    </div>
+
+    <div class="submit-bar">
+      <button class="btn btn-primary" type="button" id="btnSubmit">保存本车记录</button>
+      <button class="btn" type="button" id="btnReset">清空重录</button>
+    </div>
+  </section>
+
+  <!-- ============ 台账 ============ -->
+  <section class="panel" id="panel-ledger" role="tabpanel" aria-labelledby="tabbtn-ledger">
+    <div class="card">
+      <div class="card-hd">
+        <h2>检测台账</h2>
+        <span class="hint" id="ledgerCount">0 条记录</span>
+      </div>
+      <div class="ledger-tools">
+        <input type="text" id="fSearch" placeholder="搜索车号 / 单位 / 编号 / 人员" autocomplete="off">
+        <select id="fWho" aria-label="按检测人员筛选"><option value="">全部检测人员</option></select>
+        <input type="date" id="fFrom" aria-label="起始日期">
+        <span style="font-size:12px;color:var(--ink-3)">至</span>
+        <input type="date" id="fTo" aria-label="截止日期">
+        <button class="btn btn-sm" type="button" id="btnClearFilter">重置</button>
+        <span class="spacer"></span>
+        <button class="btn btn-sm" type="button" id="btnImportPkg" title="导入其他手机导出的数据包，可一次选多个文件">导入数据包</button>
+        <button class="btn btn-sm" type="button" id="btnPrintSel" title="只导出已勾选的车次">打印勾选</button>
+        <button class="btn btn-sm" type="button" id="btnPrintAll" title="按当前筛选条件导出，一车一页">导出当前筛选</button>
+        <button class="btn btn-sm" type="button" id="btnExpSumFiltered" title="按当前筛选条件导出汇总 Excel">导出汇总</button>
+      </div>
+      <div class="ledger-sum" id="ledgerSum"></div>
+      <div id="ledgerList"></div>
+    </div>
+  </section>
+
+  <!-- ============ 设置 ============ -->
+  <section class="panel" id="panel-setting" role="tabpanel" aria-labelledby="tabbtn-setting">
+    <div class="card">
+      <div class="card-hd"><h2>判定与默认值</h2></div>
+      <div class="card-bd">
+        <div class="setting-row">
+          <label class="fld"><span>钼含量控制上限（%）</span><input type="number" id="sLimit" step="0.001" min="0" placeholder="留空则不判定"></label>
+          <label class="fld"><span>取样人员（常用名）</span><input type="text" id="sSampler" placeholder="如 张三"></label>
+          <label class="fld"><span>检测人员（常用名）</span><input type="text" id="sTester" placeholder="如 李四"></label>
+          <label class="fld"><span>采购人员（常用名）</span><input type="text" id="sBuyer" placeholder="如 王五"></label>
+          <label class="fld"><span>删除/清空密码</span><input type="text" id="sPwd" autocomplete="off"></label>
+        </div>
+        <p class="note">控制上限填了以后，平均值超过上限的记录会在台账和打印页上标红；留空只算平均值、不做判定。删除、清空操作需要密码。</p>
+        <p class="note is-ok" style="margin-top:8px"><b>三个「常用名」是干什么的</b>：在这里把名字填一次并保存，以后每录一车，录入页的取样、检测、采购三栏会自动带出这三个名字，不用每车重打。遇到换人当班，直接在录入页把那一栏改掉就行，已保存的记录不受影响。</p>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" id="btnSaveSetting">保存设置</button>
+          <span class="msg" id="settingMsg"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><h2>导出与打印</h2></div>
+      <div class="card-bd">
+        <p class="note">导出的是文件，用微信文件传输助手、U盘或数据线拷到办公电脑。打印页是单个 HTML 文件，电脑上用浏览器打开后按 Ctrl+P 打印，含三方签字栏。</p>
+        <div class="actions" style="margin-bottom:12px">
+          <button class="btn" type="button" id="btnExpPrint">导出全部打印页（HTML）</button>
+          <button class="btn" type="button" id="btnExpSummary">导出汇总表（Excel）</button>
+          <button class="btn" type="button" id="btnExpDetail">导出样本明细（Excel）</button>
+        </div>
+        <div class="sep"></div>
+        <p class="note is-ok" id="pkgNote"><b>多人填报怎么汇总</b><br>每台手机各填各的，填完点「导出数据包」把 JSON 文件发给文书；文书在自己电脑上打开本页面，进「检测台账」点「导入数据包」，一次可以选多个文件，所有人的记录就合并到同一张台账里了。合并后可以按检测人员、按日期筛选，再单页导出或汇总导出。同一个文件重复导入不会重复计数，导出前也可以先备份一份。</p>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" id="btnExpBackup">导出数据包（发给文书）</button>
+          <button class="btn" type="button" id="btnImpBackup">导入数据包</button>
+          <input type="file" id="fileImport" accept=".json,application/json" multiple hidden>
+          <span class="spacer"></span>
+          <button class="btn btn-danger" type="button" id="btnWipe">清空全部记录</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><h2>使用说明</h2></div>
+      <div class="card-bd" style="font-size:14px;color:var(--ink-2);line-height:1.75">
+        <p style="margin:0 0 10px"><b style="color:var(--ink)">1. 装到手机</b><br>把这个 HTML 文件用微信发到手机，安卓在文件管理器里点开、选浏览器打开；苹果存到「文件」App，长按选「共享 → 用 Safari 打开」。建议再点浏览器菜单里的「添加到主屏幕」，以后像 App 一样点开。</p>
+        <p style="margin:0 0 10px"><b style="color:var(--ink)">2. 现场录入</b><br>先填车辆信息，再按九宫格编号逐点录入。数据只存在本机浏览器里，不联网也不上传，断网照常用。</p>
+        <p style="margin:0 0 10px"><b style="color:var(--ink)">3. 多人填报汇总（文书这一步）</b><br>每个检测人员在自己手机上填完，进设置页点「导出数据包」，把 JSON 文件用微信发给文书。文书在办公电脑打开本页面 → 进「检测台账」→ 点「导入数据包」，一次把所有人的文件都选上，台账就变成全员汇总视图。顶部会显示当前显示多少车、多少个样本、每个检测人员各多少车；用「全部检测人员」下拉可以只看某一个人的。</p>
+        <p style="margin:0 0 10px"><b style="color:var(--ink)">4. 导出打印</b><br>台账里勾选车次点「打印勾选」（或「打印全部」），导出的 HTML 在电脑浏览器里打开按 Ctrl+P，一车一页、带三方签字栏；汇总报送用「导出汇总表」，逐车明细用「导出样本明细」。</p>
+        <p style="margin:0"><b style="color:var(--ink)">5. 注意</b><br>数据只存在本机浏览器里，换手机、清缓存、换浏览器都会丢，定期导出数据包留底。不同手机之间不自动同步，靠导入数据包合并。</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<dialog id="pwdDialog">
+  <form method="dialog">
+    <div class="dlg-hd" id="pwdTitle">需要密码</div>
+    <div class="dlg-bd">
+      <label class="fld"><span>请输入操作密码</span><input type="text" id="pwdInput" autocomplete="off"></label>
+      <p class="msg bad" id="pwdMsg"></p>
+    </div>
+    <div class="dlg-ft">
+      <button class="btn" value="cancel" type="submit">取消</button>
+      <button class="btn btn-primary" value="ok" type="submit" id="pwdOk">确定</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<datalist id="supplierList">
+  <option value="安阳根都"></option>
+  <option value="安徽中再生"></option>
+  <option value="林州大通"></option>
+  <option value="中再生洛阳"></option>
+  <option value="资环链金（华中）"></option>
+  <option value="河南金亿融"></option>
+  <option value="安阳磊玉"></option>
+  <option value="河南明阳"></option>
+  <option value="河南创景"></option>
+</datalist>
+
+<script>
+(function () {
+  "use strict";
+  try {
+
+    /* ================= 云端（Supabase，与异常填报系统同一项目） ================= */
+    var CLOUD_BASE = "https://gniwmbfpntgqguubxwwj.supabase.co";
+    var CLOUD_KEY = "sb_publishable_a5C8NQ3_cnk5PPvU7P25Uw_IoCVsxUf";
+    var CLOUD_TABLE = "lmo_records";
+    var TK_A = "lmo_tk_a_v1";
+    var TK_R = "lmo_tk_r_v1";
+    var TK_WHO = "lmo_who_v1";
+
+    var cloud = { on: false, token: "", refresh: "", user: null, profile: null, busy: false };
+
+    function lsGet(k, d) {
+      try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; }
+    }
+    function lsSet(k, v) {
+      try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {}
+    }
+
+    // 把各种技术错误翻译成人话
+    function friendlyErr(e) {
+      if (!e) return "未知错误";
+      if (e.timeout) return "连接超时，网络太慢或云端没响应";
+      if (e.network) return "网络不通，检查一下 WiFi 或流量";
+      var code = e.data && (e.data.code || e.data.error_code);
+      var msg = String(e.message || "");
+      if (code === "PGRST205" || code === "42P01" || /Could not find the table|relation .* does not exist/i.test(msg)) {
+        return "云端还没有建表，请先在 Supabase 的 SQL Editor 执行「低钼生铁_建表.sql」";
+      }
+      if (code === "42501" || e.status === 403) return "没有权限，账号可能还没审批通过";
+      if (e.status === 401) return "登录已过期，请重新登录";
+      if (e.status === 404) return "云端接口不存在，检查一下网络或代理";
+      if (e.status === 409) return "数据冲突，请重试";
+      if (e.status >= 500) return "云端服务临时异常，稍后重试";
+      return msg || "未知错误";
+    }
+
+    function api(path, opt) {
+      opt = opt || {};
+      var headers = { "apikey": CLOUD_KEY, "Content-Type": "application/json" };
+      if (cloud.token) headers["Authorization"] = "Bearer " + cloud.token;
+      if (opt.prefer) headers["Prefer"] = opt.prefer;
+      var init = { method: opt.method || "GET", headers: headers };
+      if (opt.body !== undefined) init.body = JSON.stringify(opt.body);
+      var ctl = null, timer = null;
+      try {
+        if (typeof AbortController === "function") {
+          ctl = new AbortController();
+          init.signal = ctl.signal;
+          timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, opt.timeout || 20000);
+        }
+      } catch (e) { ctl = null; }
+      function done() { if (timer) { clearTimeout(timer); timer = null; } }
+      return fetch(CLOUD_BASE + path, init).then(function (r) {
+        done();
+        return r.text().then(function (txt) {
+          var data = null;
+          if (txt) { try { data = JSON.parse(txt); } catch (e) { data = txt; } }
+          if (!r.ok) {
+            var m = (data && (data.message || data.error_description || data.msg || data.error)) || ("HTTP " + r.status);
+            var err = new Error(String(m));
+            err.status = r.status;
+            err.data = data;
+            throw err;
+          }
+          return data;
+        });
+      }).catch(function (e) {
+        done();
+        if (e && (e.name === "AbortError" || e.code === 20)) {
+          var te = new Error("timeout"); te.timeout = true; throw te;
+        }
+        if (e && e.name === "TypeError" && !e.status) {
+          var ne = new Error("network"); ne.network = true; throw ne;
+        }
+        throw e;
+      });
+    }
+
+    function withRefresh(fn) {
+      return fn().catch(function (e) {
+        if (e && e.status === 401 && cloud.refresh) {
+          return doRefresh().then(fn);
+        }
+        throw e;
+      });
+    }
+
+    function doRefresh() {
+      if (!cloud.refresh) return Promise.reject(new Error("会话已过期"));
+      return api("/auth/v1/token?grant_type=refresh_token", {
+        method: "POST", body: { refresh_token: cloud.refresh }
+      }).then(function (d) {
+        cloud.token = d.access_token;
+        cloud.refresh = d.refresh_token || cloud.refresh;
+        cloud.user = d.user || cloud.user;
+        lsSet(TK_A, cloud.token); lsSet(TK_R, cloud.refresh);
+        return loadProfile();
+      });
+    }
+
+    function authLogin(email, pwd) {
+      return api("/auth/v1/token?grant_type=password", {
+        method: "POST", body: { email: email, password: pwd }
+      }).then(function (d) {
+        cloud.token = d.access_token;
+        cloud.refresh = d.refresh_token || "";
+        cloud.user = d.user;
+        lsSet(TK_A, cloud.token); lsSet(TK_R, cloud.refresh);
+        return loadProfile();
+      });
+    }
+
+    function loadProfile() {
+      var uid = cloud.user && cloud.user.id;
+      if (!uid) return Promise.reject(new Error("用户信息缺失"));
+      return api("/rest/v1/users?select=id,email,name,role,approved&id=eq." + encodeURIComponent(uid))
+        .then(function (rows) {
+          if (rows && rows.length) {
+            cloud.profile = rows[0];
+          } else {
+            var meta = cloud.user.user_metadata || {};
+            cloud.profile = {
+              id: uid,
+              email: cloud.user.email || "",
+              name: meta.name || String(cloud.user.email || "").split("@")[0],
+              role: "inspector",
+              approved: false
+            };
+          }
+          saveWho();
+          return cloud.profile;
+        });
+    }
+
+    function saveWho() {
+      lsSet(TK_WHO, JSON.stringify({
+        user: cloud.user ? { id: cloud.user.id, email: cloud.user.email } : null,
+        profile: cloud.profile || null
+      }));
+    }
+
+    function num3(v) {
+      return isFinite(v) ? Math.round(v * 1000) / 1000 : null;
+    }
+
+    function judgeOf(avg) {
+      var lim = limitNum();
+      if (!isFinite(lim) || !isFinite(avg)) return "";
+      return avg > lim ? "超上限" : "符合";
+    }
+
+    function toRow(rec) {
+      return {
+        id: String(rec.id),
+        user_id: rec.userId || (cloud.user && cloud.user.id) || null,
+        date: rec.date,
+        car_no: rec.carNo || "",
+        supplier: rec.supplier || "",
+        draw_no: rec.drawNo || "",
+        weight: rec.weight || "",
+        samples: rec.samples || [],
+        sample_count: (rec.samples || []).length,
+        avg_val: num3(rec.avg),
+        min_val: num3(rec.min),
+        max_val: num3(rec.max),
+        range_val: num3(rec.range),
+        judge: judgeOf(rec.avg),
+        sampler: rec.sampler || "",
+        tester: rec.tester || "",
+        buyer: rec.buyer || "",
+        photo: !!rec.photo,
+        remark: rec.remark || "",
+        first_input_at: rec.firstInputAt || "",
+        submitted_at: rec.submittedAt || "",
+        created_by: rec.createdBy || (cloud.profile && cloud.profile.name) || ""
+      };
+    }
+
+    function fromRow(row) {
+      var arr = Array.isArray(row.samples) ? row.samples : [];
+      return {
+        id: row.id,
+        userId: row.user_id,
+        date: row.date,
+        carNo: row.car_no || "",
+        supplier: row.supplier || "",
+        drawNo: row.draw_no || "",
+        weight: row.weight || "",
+        samples: arr.map(function (v) { return Number(v); }),
+        avg: row.avg_val == null ? NaN : Number(row.avg_val),
+        min: row.min_val == null ? NaN : Number(row.min_val),
+        max: row.max_val == null ? NaN : Number(row.max_val),
+        range: row.range_val == null ? NaN : Number(row.range_val),
+        sampler: row.sampler || "",
+        tester: row.tester || "",
+        buyer: row.buyer || "",
+        photo: !!row.photo,
+        remark: row.remark || "",
+        firstInputAt: row.first_input_at || "",
+        submittedAt: row.submitted_at || "",
+        createdBy: row.created_by || "",
+        synced: true
+      };
+    }
+
+    function cloudFetch() {
+      return withRefresh(function () {
+        return api("/rest/v1/" + CLOUD_TABLE + "?select=*&order=submitted_at.desc&limit=3000");
+      });
+    }
+
+    function cloudPush(rec) {
+      return withRefresh(function () {
+        return api("/rest/v1/" + CLOUD_TABLE, {
+          method: "POST",
+          prefer: "resolution=merge-duplicates,return=minimal",
+          body: [toRow(rec)]
+        });
+      });
+    }
+
+    function cloudDelete(id) {
+      return withRefresh(function () {
+        return api("/rest/v1/" + CLOUD_TABLE + "?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+      });
+    }
+
+    function pendingCount() {
+      return records.filter(function (r) { return !r.synced; }).length;
+    }
+
+    function setSync(cls, txt) {
+      var d = $("syncDot"); if (d) d.className = "sync-dot " + cls;
+      var t = $("syncTxt"); if (t) t.textContent = txt;
+    }
+
+    function renderWho() {
+      var nameEl = $("whoName"), roleEl = $("whoRole");
+      if (!nameEl || !roleEl) return;
+      if (cloud.on && cloud.profile) {
+        nameEl.textContent = cloud.profile.name || cloud.profile.email || "—";
+        var admin = cloud.profile.role === "admin";
+        roleEl.textContent = cloud.profile.approved === false ? "待审批" : (admin ? "管理员" : "检测员");
+        roleEl.className = admin ? "is-admin" : "";
+        var lo = $("btnLogout"); if (lo) lo.textContent = "退出";
+      } else {
+        nameEl.textContent = "本机";
+        roleEl.textContent = "离线";
+        roleEl.className = "";
+        setSync("", "未登录");
+        var lo2 = $("btnLogout"); if (lo2) lo2.textContent = "登录";
+      }
+    }
+
+    function showAuth(msg) {
+      var mask = $("authMask");
+      if (!mask) return;
+      mask.classList.remove("is-off");
+      var m = $("authMsg");
+      m.textContent = msg || "";
+      m.className = "auth-msg";
+      $("aPwd").value = "";
+      setTimeout(function () {
+        if ($("aEmail").value) $("aPwd").focus(); else $("aEmail").focus();
+      }, 60);
+    }
+
+    function enterCloud() {
+      cloud.on = true;
+      $("authMask").classList.add("is-off");
+      renderWho();
+      var bi = $("btnImportPkg");
+      if (bi) bi.style.display = "none";
+      var pn = $("pkgNote");
+      if (pn) {
+        pn.innerHTML = "<b style='color:var(--ink)'>已连接云端</b><br>每次提交都会自动上传到云端，管理员（文书）在自己手机上或能上网的电脑上打开本页，就能看到所有人的检测记录，按人、按日期筛选后直接单页导出或汇总导出。本机仍保留一份副本，断网也能继续填，联网后自动补传。" +
+          "<br>下方「导出数据包」只在换手机、换浏览器时用来搬数据，日常不需要。";
+      }
+      setSync("warn", "同步中…");
+      syncFromCloud().then(function () {
+        renderLedger();
+        refreshStat();
+      }).catch(function (e) {
+        setSync("bad", e && e.timeout ? "同步超时" : "同步失败");
+        toast("云端同步失败：" + friendlyErr(e));
+        renderLedger();
+        refreshStat();
+      });
+    }
+
+    function syncFromCloud() {
+      return cloudFetch().then(function (rows) {
+        var cloudRows = rows || [];
+        var seen = {};
+        var merged = [];
+        cloudRows.forEach(function (row) {
+          var rec = fromRow(row);
+          merged.push(rec);
+          seen[rec.id] = true;
+        });
+        records.forEach(function (r) {
+          if (!seen[r.id] && !r.synced) merged.push(r);
+        });
+        merged.sort(function (a, b) {
+          return String(b.submittedAt || "").localeCompare(String(a.submittedAt || ""));
+        });
+        records = merged;
+        saveJSON(KEY_REC, records);
+        var pend = records.filter(function (r) { return !r.synced; });
+        if (!pend.length) { setSync("ok", "已同步"); return null; }
+        setSync("warn", "补传 " + pend.length + " 条…");
+        return pushMany(pend);
+      });
+    }
+
+    function pushMany(list) {
+      var uid = cloud.user && cloud.user.id;
+      var me = cloud.profile && cloud.profile.name;
+      var okN = 0, failN = 0, stop = false, lastErr = null;
+      return list.reduce(function (p, rec) {
+        return p.then(function () {
+          if (stop) { failN++; return; }
+          if (!rec.userId && uid) rec.userId = uid;
+          if (!rec.createdBy && me) rec.createdBy = me;
+          return cloudPush(rec).then(function () {
+            rec.synced = true; okN++;
+          }).catch(function (e) {
+            failN++; lastErr = e;
+            var code = e && e.data && e.data.code;
+            // 表没建、没权限这类问题，重试多少条都一样，直接停
+            if (code === "PGRST205" || code === "42P01" || code === "42501" || (e && e.status === 404) || (e && e.status === 403)) stop = true;
+          });
+        });
+      }, Promise.resolve()).then(function () {
+        saveJSON(KEY_REC, records);
+        if (failN) {
+          setSync("bad", "待上传 " + pendingCount() + " 条");
+          toast("上传失败：" + friendlyErr(lastErr) + (okN ? "（已成功 " + okN + " 条）" : ""));
+        } else {
+          setSync("ok", "已同步");
+          if (okN) toast("已上传 " + okN + " 条到云端");
+        }
+      });
+    }
+
+    function pushOne(rec) {
+      if (!cloud.on || !cloud.token) return;
+      setSync("warn", "上传中…");
+      cloudPush(rec).then(function () {
+        rec.synced = true;
+        saveJSON(KEY_REC, records);
+        setSync("ok", "已同步");
+      }).catch(function (e) {
+        setSync("bad", "待上传 " + pendingCount() + " 条");
+        toast("已存本机：" + friendlyErr(e) + "，稍后自动补传");
+      });
+    }
+
+    function doLogin() {
+      var em = $("aEmail").value.trim();
+      var pw = $("aPwd").value;
+      var m = $("authMsg");
+      if (!em || !pw) { m.className = "auth-msg"; m.textContent = "请填写邮箱和密码"; return; }
+      m.className = "auth-msg";
+      m.textContent = "登录中…";
+      $("btnLogin").disabled = true;
+      authLogin(em, pw).then(function () {
+        m.className = "auth-msg is-ok";
+        m.textContent = "登录成功，正在同步…";
+        enterCloud();
+      }).catch(function (e) {
+        var t = String((e && e.message) || "");
+        if (/invalid|credentials/i.test(t)) t = "邮箱或密码不正确";
+        else if (/not confirmed/i.test(t)) t = "邮箱还没验证，请联系管理员";
+        m.className = "auth-msg";
+        m.textContent = "登录失败：" + t;
+      }).then(function () { $("btnLogin").disabled = false; });
+    }
+
+    function doLogout() {
+      cloud.on = false;
+      cloud.token = ""; cloud.refresh = ""; cloud.user = null; cloud.profile = null;
+      lsSet(TK_A, ""); lsSet(TK_R, ""); lsSet(TK_WHO, "");
+      records = records.filter(function (r) { return !r.synced; });
+      saveJSON(KEY_REC, records);
+      renderLedger();
+      refreshStat();
+      renderWho();
+      showAuth("");
+      toast("已退出，回到离线模式");
+    }
+
+    function bootCloud() {
+      cloud.token = lsGet(TK_A, "");
+      cloud.refresh = lsGet(TK_R, "");
+      var who = null;
+      try { who = JSON.parse(lsGet(TK_WHO, "null")); } catch (e) { who = null; }
+      if (who) { cloud.user = who.user || null; cloud.profile = who.profile || null; }
+      if (!cloud.token && !cloud.refresh) { showAuth(""); return; }
+      var restore = cloud.token
+        ? loadProfile().catch(function (e) {
+            if (e && e.status === 401 && cloud.refresh) return doRefresh();
+            throw e;
+          })
+        : doRefresh();
+      restore.then(function () {
+        enterCloud();
+      }).catch(function () {
+        cloud.token = ""; cloud.refresh = ""; cloud.user = null; cloud.profile = null;
+        lsSet(TK_A, ""); lsSet(TK_R, ""); lsSet(TK_WHO, "");
+        showAuth("登录已过期，请重新登录");
+      });
+    }
+
+    /* ================= 常量与状态 ================= */
+    var KEY_REC = "lmo_records_v1";
+    var KEY_SET = "lmo_settings_v1";
+    var MIN_SAMPLES = 27;
+    var MAX_SAMPLES = 54;
+
+    var DEFAULT_SET = {
+      limit: "",
+      sampler: "",
+      tester: "",
+      buyer: "",
+      pwd: "8888"
+    };
+
+    var records = [];
+    var settings = Object.assign({}, DEFAULT_SET);
+    var sampleCount = MIN_SAMPLES;
+    var firstInputAt = null;
+    var editingId = null;
+    var selected = {};
+    var pendingAction = null;
+
+    /* ================= 工具函数 ================= */
+    function $(id) { return document.getElementById(id); }
+
+    function loadJSON(key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        var v = JSON.parse(raw);
+        return v == null ? fallback : v;
+      } catch (e) { return fallback; }
+    }
+
+    function saveJSON(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+        return true;
+      } catch (e) {
+        toast("保存失败：浏览器存储不可用或已满");
+        return false;
+      }
+    }
+
+    function num(v) {
+      if (v === "" || v == null) return NaN;
+      var n = parseFloat(String(v).replace(/[^\d.\-]/g, ""));
+      return isFinite(n) ? n : NaN;
+    }
+
+    function fixed3(n) {
+      return isFinite(n) ? n.toFixed(3) : "—";
+    }
+
+    function todayStr() {
+      var d = new Date();
+      var m = String(d.getMonth() + 1).padStart(2, "0");
+      var day = String(d.getDate()).padStart(2, "0");
+      return d.getFullYear() + "-" + m + "-" + day;
+    }
+
+    function nowStr() {
+      var d = new Date();
+      var p = function (x) { return String(x).padStart(2, "0"); };
+      return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
+        " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+    }
+
+    var toastTimer = null;
+    function toast(text) {
+      var el = $("toast");
+      el.textContent = text;
+      el.classList.add("is-on");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.remove("is-on"); }, 2200);
+    }
+
+    function stat(arr) {
+      var vals = arr.filter(function (v) { return isFinite(v); });
+      if (!vals.length) return { n: 0, avg: NaN, min: NaN, max: NaN, range: NaN, sd: NaN };
+      var sum = 0, i;
+      for (i = 0; i < vals.length; i++) sum += vals[i];
+      var avg = sum / vals.length;
+      var mn = Math.min.apply(null, vals);
+      var mx = Math.max.apply(null, vals);
+      var sd = NaN;
+      if (vals.length > 1) {
+        var acc = 0;
+        for (i = 0; i < vals.length; i++) acc += (vals[i] - avg) * (vals[i] - avg);
+        sd = Math.sqrt(acc / (vals.length - 1));
+      }
+      return { n: vals.length, avg: avg, min: mn, max: mx, range: mx - mn, sd: sd };
+    }
+
+    function limitNum() {
+      var n = num(settings.limit);
+      return isFinite(n) && n > 0 ? n : NaN;
+    }
+
+    function judgeText(avg) {
+      var lim = limitNum();
+      if (!isFinite(lim) || !isFinite(avg)) return { text: "", cls: "" };
+      if (avg > lim) return { text: "超上限 " + fixed3(lim), cls: "bad" };
+      return { text: "符合上限", cls: "ok" };
+    }
+
+    /* ================= 页签 ================= */
+    function switchTab(name) {
+      ["entry", "ledger", "setting"].forEach(function (k) {
+        var btn = $("tabbtn-" + k);
+        var panel = $("panel-" + k);
+        var on = k === name;
+        btn.setAttribute("aria-selected", on ? "true" : "false");
+        panel.classList.toggle("is-on", on);
+      });
+      if (name === "ledger") renderLedger();
+      window.scrollTo(0, 0);
+    }
+
+    /* ================= 样本格 ================= */
+    function buildGrid() {
+      var grid = $("sampleGrid");
+      var existing = [];
+      var inputs = grid.querySelectorAll("input");
+      for (var i = 0; i < inputs.length; i++) existing.push(inputs[i].value);
+
+      grid.innerHTML = "";
+      for (var k = 0; k < sampleCount; k++) {
+        var wrap = document.createElement("label");
+        wrap.className = "cell";
+        var idx = document.createElement("span");
+        idx.className = "idx";
+        idx.textContent = k + 1;
+        var inp = document.createElement("input");
+        inp.type = "text";
+        inp.inputMode = "decimal";
+        inp.autocomplete = "off";
+        inp.setAttribute("aria-label", "第 " + (k + 1) + " 个样品");
+        inp.value = existing[k] || "";
+        wrap.appendChild(idx);
+        wrap.appendChild(inp);
+        grid.appendChild(wrap);
+      }
+      bindGridEvents();
+      refreshLive();
+    }
+
+    function bindGridEvents() {
+      var inputs = $("sampleGrid").querySelectorAll("input");
+      for (var i = 0; i < inputs.length; i++) {
+        (function (input, index) {
+          input.addEventListener("input", function () {
+            var v = input.value.trim();
+            if (v && !firstInputAt) firstInputAt = nowStr();
+            input.value = v.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1")
+              .replace(/^(\d*\.\d{3})\d+$/, "$1");
+            if (/^\d+\.\d{3}$/.test(input.value) && index + 1 < inputs.length) {
+              inputs[index + 1].focus();
+              inputs[index + 1].select();
+            }
+            refreshLive();
+          });
+          input.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" && !ev.isComposing) {
+              ev.preventDefault();
+              if (index + 1 < inputs.length) {
+                inputs[index + 1].focus();
+                inputs[index + 1].select();
+              }
+            }
+          });
+          input.addEventListener("paste", function (ev) {
+            var text = (ev.clipboardData || window.clipboardData).getData("text");
+            if (!text) return;
+            var parts = text.split(/[\s,;，；]+/).filter(function (x) { return x !== ""; });
+            if (parts.length <= 1) return;
+            ev.preventDefault();
+            var pos = index;
+            for (var p = 0; p < parts.length && pos < inputs.length; p++, pos++) {
+              var val = parts[p].replace(/[^\d.]/g, "");
+              if (val !== "") inputs[pos].value = val;
+            }
+            if (!firstInputAt) firstInputAt = nowStr();
+            refreshLive();
+            toast("已填入 " + parts.length + " 个数值");
+          });
+        })(inputs[i], i);
+      }
+    }
+
+    function readSamples() {
+      var inputs = $("sampleGrid").querySelectorAll("input");
+      var out = [];
+      for (var i = 0; i < inputs.length; i++) out.push(inputs[i].value.trim());
+      return out;
+    }
+
+    function refreshLive() {
+      var raw = readSamples();
+      var filled = 0;
+      var vals = [];
+      for (var i = 0; i < raw.length; i++) {
+        var n = num(raw[i]);
+        if (isFinite(n)) { filled++; vals.push(n); }
+      }
+      var inputs = $("sampleGrid").querySelectorAll("input");
+      var lim = limitNum();
+      for (var k = 0; k < inputs.length; k++) {
+        var cell = inputs[k].parentNode;
+        var v = num(inputs[k].value);
+        cell.classList.toggle("is-filled", isFinite(v));
+        var oorCell = isFinite(v) && (v < 0.08 || v > 4.85);
+        cell.classList.toggle("is-out", isFinite(v) && ((isFinite(lim) && v > lim) || oorCell));
+      }
+      var s = stat(vals);
+      $("liveCount").textContent = filled;
+      $("liveTotal").textContent = sampleCount;
+      $("liveAvg").textContent = s.n ? fixed3(s.avg) : "—";
+      $("liveRange").textContent = s.n ? fixed3(s.range) : "—";
+      $("liveRangeHint").textContent = s.n ? ("（" + fixed3(s.max) + " − " + fixed3(s.min) + "）") : "";
+      var oor = 0;
+      for (var oi = 0; oi < vals.length; oi++) {
+        if (vals[oi] < 0.08 || vals[oi] > 4.85) oor++;
+      }
+      var oEl = $("liveOor");
+      oEl.textContent = oor ? (oor + " 个值超出仪器量程 0.08~4.85") : "";
+      oEl.className = "judge " + (oor ? "bad" : "");
+
+      var j = judgeText(s.avg);
+      var jEl = $("liveJudge");
+      jEl.textContent = j.text;
+      jEl.className = "judge " + j.cls;
+
+      $("statSamples").textContent = filled + "/" + sampleCount;
+      $("statAvg").textContent = s.n ? fixed3(s.avg) : "—";
+    }
+
+    /* ================= 表单 ================= */
+    function fillDefaults() {
+      $("fDate").value = todayStr();
+      $("fSampler").value = settings.sampler || "";
+      $("fTester").value = settings.tester || "";
+      $("fBuyer").value = settings.buyer || "";
+    }
+
+    function resetForm(keepMeta) {
+      var keep = {
+        supplier: $("fSupplier").value,
+        sampler: $("fSampler").value,
+        tester: $("fTester").value,
+        buyer: $("fBuyer").value,
+        date: $("fDate").value
+      };
+      $("fCarNo").value = "";
+      $("fDrawNo").value = "";
+      $("fWeight").value = "";
+      $("fPhoto").checked = false;
+      $("fRemark").value = "";
+      $("submitMsg").textContent = "";
+      $("submitMsg").className = "msg";
+      if (keepMeta) {
+        $("fSupplier").value = keep.supplier;
+        $("fSampler").value = keep.sampler;
+        $("fTester").value = keep.tester;
+        $("fBuyer").value = keep.buyer;
+        $("fDate").value = keep.date || todayStr();
+      } else {
+        fillDefaults();
+      }
+      firstInputAt = null;
+      editingId = null;
+      sampleCount = MIN_SAMPLES;
+      buildGrid();
+    }
+
+    function collectRecord() {
+      var raw = readSamples();
+      var vals = [];
+      var emptyIdx = [];
+      for (var i = 0; i < raw.length; i++) {
+        var n = num(raw[i]);
+        if (isFinite(n)) vals.push(n);
+        else emptyIdx.push(i + 1);
+      }
+      var s = stat(vals);
+      return {
+        date: $("fDate").value || todayStr(),
+        carNo: $("fCarNo").value.trim(),
+        supplier: $("fSupplier").value.trim(),
+        drawNo: $("fDrawNo").value.trim(),
+        weight: $("fWeight").value.trim(),
+        sampler: $("fSampler").value.trim(),
+        tester: $("fTester").value.trim(),
+        buyer: $("fBuyer").value.trim(),
+        photo: $("fPhoto").checked,
+        remark: $("fRemark").value.trim(),
+        samples: vals,
+        emptyCount: emptyIdx.length,
+        avg: s.avg, min: s.min, max: s.max, range: s.range, sd: s.sd,
+        firstInputAt: firstInputAt,
+        submittedAt: nowStr()
+      };
+    }
+
+    function validate(rec) {
+      if (!rec.carNo) return "请填写车号";
+      if (!rec.supplier) return "请填写供货单位";
+      if (!rec.drawNo) return "请填写抽号编号";
+      if (rec.samples.length === 0) return "还没有录入样本检测值";
+      if (rec.emptyCount > 0) return "第 " + rec.samples.length + " 格之后还有空格子，请补齐或删除多余格子";
+      if (rec.samples.length < MIN_SAMPLES) return "规程要求每车至少 " + MIN_SAMPLES + " 个样品，当前只有 " + rec.samples.length + " 个";
+      return "";
+    }
+
+    function saveRecord() {
+      var rec = collectRecord();
+      var err = validate(rec);
+      var msg = $("submitMsg");
+      if (err) {
+        msg.textContent = err;
+        msg.className = "msg bad";
+        toast(err);
+        return;
+      }
+      rec.id = "r" + Date.now() + Math.floor(Math.random() * 1000);
+      rec.synced = false;
+      if (cloud.on) {
+        rec.userId = (cloud.user && cloud.user.id) || null;
+        rec.createdBy = (cloud.profile && cloud.profile.name) || "";
+      }
+      records.unshift(rec);
+      if (!saveJSON(KEY_REC, records)) return;
+      msg.textContent = "已保存：" + rec.carNo + " · 平均值 " + fixed3(rec.avg) + " · " + rec.samples.length + " 个样本";
+      msg.className = "msg ok";
+      toast("已保存 " + rec.carNo);
+      if (cloud.on) pushOne(rec);
+      resetForm(true);
+      refreshStat();
+      $("fCarNo").focus();
+    }
+
+    /* ================= 台账 ================= */
+    function filteredRecords() {
+      var kw = $("fSearch").value.trim().toLowerCase();
+      var from = $("fFrom").value;
+      var to = $("fTo").value;
+      var who = $("fWho").value;
+      return records.filter(function (r) {
+        if (who && (r.tester || "未填写") !== who) return false;
+        if (from && r.date < from) return false;
+        if (to && r.date > to) return false;
+        if (!kw) return true;
+        var hay = (r.carNo + " " + r.supplier + " " + r.drawNo + " " + (r.tester || "")).toLowerCase();
+        return hay.indexOf(kw) >= 0;
+      });
+    }
+
+    function syncTesterOptions() {
+      var sel = $("fWho");
+      var cur = sel.value;
+      var map = {};
+      records.forEach(function (r) {
+        var k = r.tester || "未填写";
+        map[k] = (map[k] || 0) + 1;
+      });
+      var names = Object.keys(map).sort();
+      var html = '<option value="">全部检测人员</option>';
+      for (var i = 0; i < names.length; i++) {
+        html += '<option value="' + esc(names[i]) + '"' + (names[i] === cur ? " selected" : "") + ">" +
+          esc(names[i]) + "（" + map[names[i]] + "）</option>";
+      }
+      sel.innerHTML = html;
+      if (cur && names.indexOf(cur) < 0) sel.value = "";
+    }
+
+    function renderLedgerSum(rows) {
+      var el = $("ledgerSum");
+      if (!records.length) { el.innerHTML = ""; return; }
+      var byPerson = {};
+      var totalSamples = 0;
+      for (var i = 0; i < rows.length; i++) {
+        var k = rows[i].tester || "未填写";
+        byPerson[k] = (byPerson[k] || 0) + 1;
+        totalSamples += rows[i].samples.length;
+      }
+      var people = Object.keys(byPerson).sort(function (a, b) { return byPerson[b] - byPerson[a]; });
+      var html = "<span>当前显示 <b>" + rows.length + "</b> 车</span>";
+      html += "<span>样本 <b>" + totalSamples + "</b> 个</span>";
+      if (people.length) {
+        html += "<span>检测人员：" + people.map(function (n) {
+          return esc(n) + " <b>" + byPerson[n] + "</b> 车";
+        }).join("、") + "</span>";
+      }
+      el.innerHTML = html;
+    }
+
+    function renderLedger() {
+      var list = $("ledgerList");
+      syncTesterOptions();
+      var rows = filteredRecords();
+      renderLedgerSum(rows);
+      $("ledgerCount").textContent = rows.length + " 条记录" + (rows.length !== records.length ? "（共 " + records.length + " 条）" : "");
+      if (!rows.length) {
+        list.innerHTML = '<p class="empty">' + (records.length ? "没有符合条件的记录" : "还没有记录，去「数据录入」录第一车") + "</p>";
+        return;
+      }
+      var lim = limitNum();
+      var html = "";
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var over = isFinite(lim) && isFinite(r.avg) && r.avg > lim;
+        var checked = selected[r.id] ? " checked" : "";
+        html += '<details class="rec" data-id="' + r.id + '">';
+        html += "<summary>";
+        html += '<span class="d">' + r.date + "</span>";
+        html += '<span class="main"><span class="t1">' + esc(r.carNo) + " · " + esc(r.supplier) + "</span>";
+        html += '<span class="t2">抽号 ' + esc(r.drawNo) + " · " + r.samples.length + " 个样本 · " + esc(r.tester || "—") + "</span></span>";
+        html += '<span class="val"><b>' + fixed3(r.avg) + "</b><small class=\"" + (over ? "is-bad" : (isFinite(lim) ? "is-ok" : "")) + "\">" + (isFinite(lim) ? (over ? "超上限" : "符合") : "未设上限") + "</small></span>";
+        html += "</summary>";
+        html += '<div class="rec-bd">';
+        html += '<div class="samples">';
+        for (var k = 0; k < r.samples.length; k++) {
+          html += "<div><i>" + (k + 1) + "</i>" + fixed3(r.samples[k]) + "</div>";
+        }
+        html += "</div>";
+        html += '<p style="font-size:12px;color:var(--ink-3);margin:0 0 10px">波动范围 ' + fixed3(r.range) +
+          "（最高 " + fixed3(r.max) + " − 最低 " + fixed3(r.min) + "）· 检测人员 " + esc(r.tester || "—") +
+          " · 录入 " + esc(r.submittedAt || "—") + (r.photo ? " · 已留痕" : " · 未标记留痕") + "</p>";
+        if (r.remark) html += '<p style="font-size:13px;margin:0 0 10px">备注：' + esc(r.remark) + "</p>";
+        html += '<div class="actions">';
+        html += '<label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2)"><input type="checkbox" data-pick="' + r.id + '"' + checked + "> 选中打印</label>";
+        html += '<span class="spacer"></span>';
+        html += '<button class="btn btn-sm" type="button" data-act="print" data-id="' + r.id + '">打印这张</button>';
+        html += '<button class="btn btn-sm btn-danger" type="button" data-act="del" data-id="' + r.id + '">删除</button>';
+        html += "</div></div></details>";
+      }
+      list.innerHTML = html;
+    }
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function refreshStat() {
+      var t = todayStr();
+      var n = records.filter(function (r) { return r.date === t; }).length;
+      $("statCars").textContent = n;
+    }
+
+    /* ================= 导出 ================= */
+    function download(content, filename, mime) {
+      try {
+        var blob = new Blob([content], { type: mime || "text/plain;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 1500);
+        toast("已导出 " + filename);
+      } catch (e) {
+        toast("导出失败，请换用系统浏览器打开本页再试");
+      }
+    }
+
+    function csvSafe(v) {
+      return String(v == null ? "" : v);
+    }
+
+    function buildSummaryXls(rows) {
+      var lim = limitNum();
+      var head = ["序号", "检测日期", "车号", "供货单位", "抽号编号", "净重(吨)", "样本数",
+        "平均值(%)", "最低值", "最高值", "波动范围", "判定", "取样人员", "检测人员", "采购人员", "留痕", "录入时间", "备注"];
+      var h = '<html><head><meta charset="utf-8"><style>' +
+        "table{border-collapse:collapse;font-family:SimSun,serif;font-size:10pt}" +
+        "th,td{border:1px solid #000;padding:3px 5px;mso-number-format:'\\@'}" +
+        "th{background:#eee;font-weight:bold;text-align:center}" +
+        "</style></head><body>";
+      h += "<table><tr>";
+      for (var i = 0; i < head.length; i++) h += "<th>" + head[i] + "</th>";
+      h += "</tr>";
+      for (var r = 0; r < rows.length; r++) {
+        var x = rows[r];
+        var over = isFinite(lim) && x.avg > lim;
+        h += "<tr>";
+        h += "<td>" + (r + 1) + "</td>";
+        h += "<td>" + csvSafe(x.date) + "</td>";
+        h += "<td>" + csvSafe(x.carNo) + "</td>";
+        h += "<td>" + csvSafe(x.supplier) + "</td>";
+        h += "<td>" + csvSafe(x.drawNo) + "</td>";
+        h += "<td>" + csvSafe(x.weight) + "</td>";
+        h += "<td>" + x.samples.length + "</td>";
+        h += "<td>" + fixed3(x.avg) + "</td>";
+        h += "<td>" + fixed3(x.min) + "</td>";
+        h += "<td>" + fixed3(x.max) + "</td>";
+        h += "<td>" + fixed3(x.range) + "</td>";
+        h += "<td>" + (isFinite(lim) ? (over ? "超上限" : "符合") : "") + "</td>";
+        h += "<td>" + csvSafe(x.sampler) + "</td>";
+        h += "<td>" + csvSafe(x.tester) + "</td>";
+        h += "<td>" + csvSafe(x.buyer) + "</td>";
+        h += "<td>" + (x.photo ? "已留痕" : "") + "</td>";
+        h += "<td>" + csvSafe(x.submittedAt) + "</td>";
+        h += "<td>" + csvSafe(x.remark) + "</td>";
+        h += "</tr>";
+      }
+      h += "</table></body></html>";
+      return h;
+    }
+
+    function buildDetailXls(rows) {
+      var h = '<html><head><meta charset="utf-8"><style>' +
+        "table{border-collapse:collapse;font-family:SimSun,serif;font-size:10pt}" +
+        "th,td{border:1px solid #000;padding:3px 5px}" +
+        "th{background:#eee;font-weight:bold;text-align:center}" +
+        "</style></head><body>";
+      h += "<table><tr><th>检测日期</th><th>车号</th><th>供货单位</th><th>抽号编号</th><th>样品序号</th><th>钼含量(%)</th></tr>";
+      for (var r = 0; r < rows.length; r++) {
+        var x = rows[r];
+        for (var k = 0; k < x.samples.length; k++) {
+          h += "<tr><td>" + csvSafe(x.date) + "</td><td>" + csvSafe(x.carNo) + "</td><td>" + csvSafe(x.supplier) +
+            "</td><td>" + csvSafe(x.drawNo) + "</td><td>" + (k + 1) + "</td><td>" + fixed3(x.samples[k]) + "</td></tr>";
+        }
+      }
+      h += "</table></body></html>";
+      return h;
+    }
+
+    function buildPrintHtml(input) {
+      var lim = limitNum();
+      var rows = input.slice().sort(function (a, b) {
+        var d = String(a.submittedAt || "").localeCompare(String(b.submittedAt || ""));
+        return d !== 0 ? d : String(a.id).localeCompare(String(b.id));
+      });
+      var css = [
+        "@page{size:A4 portrait;margin:13mm 12mm}",
+        "*{box-sizing:border-box}",
+        "body{font-family:SimSun,'宋体',serif;color:#000;margin:0;font-size:10.5pt;line-height:1.5}",
+        ".sheet{page-break-after:always;min-height:262mm;display:flex;flex-direction:column}",
+        ".sheet:last-child{page-break-after:auto}",
+        ".hd{text-align:center;margin-bottom:3mm;border-bottom:1.2pt solid #000;padding-bottom:2.5mm}",
+        ".hd .org{font-size:11pt;letter-spacing:.32em}",
+        ".hd h2{font-size:16pt;margin:1.5mm 0 0;font-family:SimHei,'黑体',sans-serif;letter-spacing:.12em;font-weight:normal}",
+        ".no{font-size:8.5pt;display:flex;justify-content:space-between;margin-top:2.5mm}",
+        "table{width:100%;border-collapse:collapse;table-layout:fixed}",
+        "th,td{border:1px solid #000;padding:2.6mm 1.4mm;font-size:9.5pt;word-break:break-all}",
+        "th{background:#f0f0f0;font-weight:normal;text-align:center}",
+        ".kv td{padding:2.6mm 1.6mm}",
+        ".kv td.k{background:#f6f6f6;text-align:center;width:14%}",
+        ".kv td.v{width:36%}",
+        ".smp{margin-top:3.5mm}",
+        ".smp th{font-size:9pt;padding:1.6mm 1mm}",
+        ".smp td{text-align:center;padding:1.6mm 0.6mm 2mm;line-height:1.2}",
+        ".smp td .n{display:block;font-size:8pt;color:#555;font-family:SimSun,serif;margin-bottom:0.6mm}",
+        ".smp td .v{display:block;font-size:9.5pt;font-family:'Times New Roman',serif;font-weight:bold;letter-spacing:-0.2pt}",
+        ".res{margin-top:3.5mm}",
+        ".res td{text-align:center;padding:2.8mm 1.4mm}",
+        ".res .big{font-size:14pt;font-weight:bold}",
+        ".res .k{background:#f6f6f6;font-size:9pt}",
+        ".sign-block{margin-top:auto;padding-top:8mm}",
+        ".sign{display:flex;justify-content:space-between;gap:8mm}",
+        ".sign div{flex:1;border-bottom:1px solid #000;height:16mm}",
+        ".sign-lb{margin-top:2mm;display:flex;justify-content:space-between;gap:8mm;font-size:9.5pt}",
+        ".sign-lb span{flex:1;text-align:center}",
+        ".foot{margin-top:5mm;font-size:8.5pt;color:#333;line-height:1.65;border-top:1px solid #999;padding-top:2.5mm}",
+        ".bad{color:#b00;font-weight:bold}",
+        "@media screen{body{background:#e6eaee;padding:18px 0}" +
+          ".sheet{background:#fff;max-width:210mm;margin:0 auto 18px;padding:13mm 12mm;box-shadow:0 2px 10px rgba(18,33,46,.16)}" +
+          ".print-tip{max-width:210mm;margin:0 auto 14px;font-size:12pt;color:#12212e;text-align:center}}",
+        "@media print{.print-tip{display:none}}"
+      ].join("");
+
+      function cellPair(k1, v1, k2, v2) {
+        return "<tr><td class='k'>" + k1 + "</td><td class='v'>" + esc(v1 || "") +
+          "</td><td class='k'>" + k2 + "</td><td class='v'>" + esc(v2 || "") + "</td></tr>";
+      }
+
+      var asc = records.slice().sort(function (a, b) {
+        var c = String(a.submittedAt || "").localeCompare(String(b.submittedAt || ""));
+        return c !== 0 ? c : String(a.id || "").localeCompare(String(b.id || ""));
+      });
+
+      function hms(s) {
+        s = String(s || "");
+        return s.length >= 19 ? s.slice(11) : s;
+      }
+
+      var COLS_N = 9;
+      var body = "";
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var over = isFinite(lim) && r.avg > lim;
+        var seq = 0;
+        for (var q = 0; q < asc.length; q++) { if (asc[q].id === r.id) { seq = q + 1; break; } }
+        var t1 = hms(r.firstInputAt || r.submittedAt);
+        var t2 = hms(r.submittedAt);
+        var period = (t1 && t2 && t1 !== t2) ? (t1 + " ~ " + t2) : (t2 || t1 || "—");
+
+        body += "<div class='sheet'>";
+        body += "<div class='hd'><div class='org'>沙钢永兴特钢</div>";
+        body += "<h2>低钼生铁检测记录表</h2>";
+        body += "<div class='no'><span>编号：DMRT-" + esc(String(r.date).replace(/-/g, "")) + "-" + String(seq).padStart(3, "0") + "</span>";
+        body += "<span>样品 " + r.samples.length + " 个</span></div></div>";
+
+        body += "<table class='kv'>";
+        body += cellPair("车号", r.carNo, "检测日期", r.date);
+        body += cellPair("供货单位", r.supplier, "抽号编号", r.drawNo);
+        body += cellPair("净重（吨）", r.weight, "样品数量", r.samples.length + " 个");
+        body += "<tr><td class='k'>检测依据</td><td class='v' colspan='3'>YB/T 6191.1《废钢铁分析方法》；手持式能量色散X射线荧光光谱法半定量法（X射线管功率≥2W，分辨率≤180eV）</td></tr>";
+        body += cellPair("检测时段", period, "留痕", r.photo ? "已上传无人计量系统" : "未标记上传");
+        body += "</table>";
+
+        body += "<table class='smp'>";
+        var vals = r.samples;
+        var rowCount = Math.ceil(vals.length / COLS_N);
+        for (var row = 0; row < rowCount; row++) {
+          body += "<tr>";
+          for (var c = 0; c < COLS_N; c++) {
+            var vi = row * COLS_N + c;
+            if (vi < vals.length) {
+              body += "<td><span class='n'>" + (vi + 1) + "</span><span class='v'>" + fixed3(vals[vi]) + "</span></td>";
+            } else {
+              body += "<td>&nbsp;</td>";
+            }
+          }
+          body += "</tr>";
+        }
+        body += "</table>";
+
+        body += "<table class='res'><tr>";
+        body += "<td class='k' style='width:22%'>平均值（结算值）</td><td class='big' style='width:18%'>" + fixed3(r.avg) + "</td>";
+        body += "<td class='k' style='width:13%'>最低值</td><td style='width:13%'>" + fixed3(r.min) + "</td>";
+        body += "<td class='k' style='width:13%'>最高值</td><td style='width:21%'>" + fixed3(r.max) + "</td>";
+        body += "</tr><tr>";
+        body += "<td class='k'>波动范围</td><td>" + fixed3(r.range) + "</td>";
+        body += "<td class='k'>判定</td><td colspan='3' class='" + (over ? "bad" : "") + "'>" + (isFinite(lim) ? (over ? "超上限" : "符合") : "—") + "</td>";
+        body += "</tr></table>";
+
+        if (r.remark) {
+          body += "<table class='kv' style='margin-top:3.5mm'><tr><td class='k' style='width:14%'>备注</td><td class='v' colspan='3' style='width:86%'>" + esc(r.remark) + "</td></tr></table>";
+        }
+
+        body += "<div class='sign-block'>";
+        body += "<div class='sign'><div></div><div></div><div></div></div>";
+        body += "<div class='sign-lb'><span>检测人员（签字）</span><span>取样人员（签字）</span><span>供应处采购人员（签字）</span></div>";
+        var footTxt = "注：1. 每车按九宫格法划分待检区域并编号，逐点检测，单点测量时间不少于 10 秒，读数稳定后记录，数据保留 3 位小数。2. 平均值为该车钼含量结算依据；波动范围为该车最高值与最低值之差，供参考。3. 本表由检测人员、取样人员、供应处采购人员共同签字确认后，交验收班保存。";
+        if (isFinite(lim)) footTxt += "4. 判定依据钼含量内控上限 " + fixed3(lim) + "%，平均值超过上限判为超上限。";
+        body += "<div class='foot'>" + footTxt + "</div>";
+        body += "</div>";
+        body += "</div>";
+      }
+
+      return "<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'>" +
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>" +
+        "<title>低钼生铁检测记录表</title><style>" + css + "</style></head><body>" +
+        "<p class='print-tip'>浏览器里按 Ctrl+P（Mac 为 ⌘+P）打印；共 " + rows.length + " 车，每车一页。</p>" + body +
+        "<script>window.onload=function(){setTimeout(function(){window.print();},350);};<\/script></body></html>";
+    }
+
+    /* ================= 密码门 ================= */
+    function askPassword(title, onOk) {
+      pendingAction = onOk;
+      $("pwdTitle").textContent = title;
+      $("pwdInput").value = "";
+      $("pwdMsg").textContent = "";
+      var dlg = $("pwdDialog");
+      if (typeof dlg.showModal === "function") dlg.showModal();
+      else {
+        var v = window.prompt(title);
+        if (v !== null && v === settings.pwd) onOk();
+      }
+    }
+
+    function confirmPwd() {
+      var v = $("pwdInput").value;
+      if (v !== settings.pwd) {
+        $("pwdMsg").textContent = "密码不正确";
+        return;
+      }
+      var act = pendingAction;
+      pendingAction = null;
+      $("pwdDialog").close();
+      if (typeof act === "function") act();
+    }
+
+    /* ================= 事件绑定 ================= */
+    function bind() {
+      $("tabbtn-entry").addEventListener("click", function () { switchTab("entry"); });
+      $("tabbtn-ledger").addEventListener("click", function () { switchTab("ledger"); });
+      $("tabbtn-setting").addEventListener("click", function () { switchTab("setting"); });
+
+      $("btnAddSample").addEventListener("click", function () {
+        if (sampleCount >= MAX_SAMPLES) { toast("最多 " + MAX_SAMPLES + " 个样品"); return; }
+        sampleCount += 3;
+        if (sampleCount > MAX_SAMPLES) sampleCount = MAX_SAMPLES;
+        buildGrid();
+      });
+
+      $("btnClearSamples").addEventListener("click", function () {
+        var inputs = $("sampleGrid").querySelectorAll("input");
+        for (var i = 0; i < inputs.length; i++) inputs[i].value = "";
+        firstInputAt = null;
+        refreshLive();
+      });
+
+      $("btnSubmit").addEventListener("click", saveRecord);
+
+      $("btnReset").addEventListener("click", function () {
+        if (!window.confirm("清空当前录入内容？已保存的记录不受影响。")) return;
+        resetForm(true);
+        toast("已清空");
+      });
+
+      $("fSearch").addEventListener("input", renderLedger);
+      $("fFrom").addEventListener("change", renderLedger);
+      $("fTo").addEventListener("change", renderLedger);
+      $("btnClearFilter").addEventListener("click", function () {
+        $("fSearch").value = "";
+        $("fFrom").value = "";
+        $("fTo").value = "";
+        renderLedger();
+      });
+
+      $("ledgerList").addEventListener("click", function (ev) {
+        var t = ev.target;
+        var pick = t.getAttribute && t.getAttribute("data-pick");
+        if (pick) {
+          if (t.checked) selected[pick] = true; else delete selected[pick];
+          return;
+        }
+        var act = t.getAttribute && t.getAttribute("data-act");
+        if (!act) return;
+        var id = t.getAttribute("data-id");
+        var rec = records.filter(function (x) { return x.id === id; })[0];
+        if (!rec) return;
+        if (act === "print") {
+          download(buildPrintHtml([rec]), "低钼生铁检测记录_" + rec.date + "_" + rec.carNo + ".html", "text/html;charset=utf-8");
+        } else if (act === "del") {
+          askPassword("删除记录需要密码", function () {
+            var wasSynced = !!rec.synced;
+            records = records.filter(function (x) { return x.id !== id; });
+            saveJSON(KEY_REC, records);
+            delete selected[id];
+            renderLedger();
+            refreshStat();
+            toast("已删除");
+            if (cloud.on && wasSynced) {
+              cloudDelete(id).catch(function () {
+                toast("本机已删除，云端删除失败，请联网后重试");
+              });
+            }
+          });
+        }
+      });
+
+      $("btnPrintSel").addEventListener("click", function () {
+        var picks = records.filter(function (r) { return selected[r.id]; });
+        if (!picks.length) { toast("先勾选要打印的车次"); return; }
+        download(buildPrintHtml(picks), "低钼生铁检测记录_选中" + picks.length + "车.html", "text/html;charset=utf-8");
+      });
+
+      $("btnPrintAll").addEventListener("click", function () {
+        var rows = filteredRecords();
+        if (!rows.length) { toast("没有可打印的记录"); return; }
+        download(buildPrintHtml(rows), "低钼生铁检测记录_" + rows.length + "车.html", "text/html;charset=utf-8");
+      });
+
+      $("btnExpSumFiltered").addEventListener("click", function () {
+        var rows = filteredRecords();
+        if (!rows.length) { toast("没有可导出的记录"); return; }
+        download(buildSummaryXls(rows), "低钼生铁检测汇总_" + rows.length + "车_" + todayStr() + ".xls", "application/vnd.ms-excel;charset=utf-8");
+      });
+
+      $("btnExpPrint").addEventListener("click", function () {
+        if (!records.length) { toast("还没有记录"); return; }
+        download(buildPrintHtml(records), "低钼生铁检测记录_全部" + records.length + "车.html", "text/html;charset=utf-8");
+      });
+
+      $("btnExpSummary").addEventListener("click", function () {
+        if (!records.length) { toast("还没有记录"); return; }
+        download(buildSummaryXls(records), "低钼生铁检测汇总_" + todayStr() + ".xls", "application/vnd.ms-excel;charset=utf-8");
+      });
+
+      $("btnExpDetail").addEventListener("click", function () {
+        if (!records.length) { toast("还没有记录"); return; }
+        download(buildDetailXls(records), "低钼生铁样本明细_" + todayStr() + ".xls", "application/vnd.ms-excel;charset=utf-8");
+      });
+
+      $("btnExpBackup").addEventListener("click", function () {
+        var payload = JSON.stringify({ v: 1, exportedAt: nowStr(), settings: settings, records: records }, null, 2);
+        var who = (settings.tester || "").replace(/[\\/:*?"<>|\s]/g, "");
+        download(payload, "低钼生铁数据包_" + (who || "未署名") + "_" + todayStr() + ".json", "application/json;charset=utf-8");
+      });
+
+      $("btnImpBackup").addEventListener("click", function () { $("fileImport").click(); });
+      $("btnImportPkg").addEventListener("click", function () { $("fileImport").click(); });
+      $("fWho").addEventListener("change", renderLedger);
+      $("btnLogin").addEventListener("click", doLogin);
+      $("aPwd").addEventListener("keydown", function (e) { if (e.key === "Enter") doLogin(); });
+      $("aEmail").addEventListener("keydown", function (e) { if (e.key === "Enter") $("aPwd").focus(); });
+      $("btnLogout").addEventListener("click", function () {
+        if (cloud.on) doLogout();
+        else showAuth("");
+      });
+      $("btnOffline").addEventListener("click", function () {
+        $("authMask").classList.add("is-off");
+        renderWho();
+        toast("离线模式：数据只存本机，登录后自动补传");
+      });
+
+      $("fileImport").addEventListener("change", function (ev) {
+        var files = Array.prototype.slice.call(ev.target.files || []);
+        if (!files.length) return;
+        var jobs = files.map(function (f) {
+          return new Promise(function (resolve) {
+            var rd = new FileReader();
+            rd.onload = function () { resolve(String(rd.result || "")); };
+            rd.onerror = function () { resolve(""); };
+            rd.readAsText(f);
+          });
+        });
+        Promise.all(jobs).then(function (texts) {
+          var exist = {};
+          records.forEach(function (r) { exist[r.id] = true; });
+          var added = 0, skipped = 0, badFiles = 0, lastSettings = null;
+          texts.forEach(function (txt) {
+            var data;
+            try { data = JSON.parse(txt); } catch (e) { badFiles++; return; }
+            var incoming = Array.isArray(data) ? data : (data && data.records);
+            if (!Array.isArray(incoming)) { badFiles++; return; }
+            if (data && data.settings) lastSettings = data.settings;
+            incoming.forEach(function (r) {
+              if (!r || !r.id) return;
+              if (exist[r.id]) { skipped++; return; }
+              exist[r.id] = true;
+              records.push(r);
+              added++;
+            });
+          });
+          records.sort(function (a, b) { return String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")); });
+          saveJSON(KEY_REC, records);
+          if (lastSettings && !settings.sampler && !settings.tester && !settings.buyer) {
+            var keepPwd = settings.pwd || DEFAULT_SET.pwd;
+            settings = Object.assign({}, DEFAULT_SET, lastSettings, { pwd: keepPwd });
+            saveJSON(KEY_SET, settings);
+            fillSettings();
+          }
+          renderLedger();
+          refreshStat();
+          var m = "导入完成：新增 " + added + " 车";
+          if (skipped) m += "，跳过重复 " + skipped + " 车";
+          if (badFiles) m += "，" + badFiles + " 个文件无法识别";
+          toast(m);
+          ev.target.value = "";
+        });
+      });
+
+      $("btnWipe").addEventListener("click", function () {
+        if (!records.length) { toast("没有记录"); return; }
+        askPassword("清空全部记录需要密码", function () {
+          records = [];
+          selected = {};
+          saveJSON(KEY_REC, records);
+          renderLedger();
+          refreshStat();
+          toast("已清空全部记录");
+        });
+      });
+
+      $("pwdOk").addEventListener("click", function (ev) {
+        ev.preventDefault();
+        confirmPwd();
+      });
+      $("pwdInput").addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter") { ev.preventDefault(); confirmPwd(); }
+      });
+
+      $("btnSaveSetting").addEventListener("click", function () {
+        settings.limit = $("sLimit").value.trim();
+        settings.sampler = $("sSampler").value.trim();
+        settings.tester = $("sTester").value.trim();
+        settings.buyer = $("sBuyer").value.trim();
+        var pwd = $("sPwd").value.trim();
+        if (pwd) settings.pwd = pwd;
+        if (!settings.pwd) settings.pwd = DEFAULT_SET.pwd;
+        saveJSON(KEY_SET, settings);
+        var m = $("settingMsg");
+        m.textContent = "已保存";
+        m.className = "msg ok";
+        setTimeout(function () { m.textContent = ""; }, 2000);
+        fillDefaults();
+        refreshLive();
+        renderLedger();
+      });
+
+      window.addEventListener("beforeunload", function () {
+        if ($("fCarNo").value.trim() || $("fDrawNo").value.trim()) {
+          return "还有未保存的录入内容，确定离开吗？";
+        }
+      });
+    }
+
+    function fillSettings() {
+      $("sLimit").value = settings.limit || "";
+      $("sSampler").value = settings.sampler || "";
+      $("sTester").value = settings.tester || "";
+      $("sBuyer").value = settings.buyer || "";
+      $("sPwd").value = settings.pwd || "";
+    }
+
+    /* ================= 启动 ================= */
+    function syncTopbarH() {
+      var tb = document.querySelector(".topbar");
+      if (tb && tb.offsetHeight) {
+        document.documentElement.style.setProperty("--topbar-h", tb.offsetHeight + "px");
+      }
+    }
+
+    function init() {
+      var saved = loadJSON(KEY_REC, []);
+      records = Array.isArray(saved) ? saved : [];
+      var st = loadJSON(KEY_SET, null);
+      if (st && typeof st === "object") settings = Object.assign({}, DEFAULT_SET, st);
+      if (!settings.pwd) settings.pwd = DEFAULT_SET.pwd;
+
+      fillSettings();
+      fillDefaults();
+      buildGrid();
+      bind();
+      syncTopbarH();
+      window.addEventListener("resize", syncTopbarH);
+      window.addEventListener("orientationchange", function () { setTimeout(syncTopbarH, 120); });
+      refreshStat();
+      renderLedger();
+      $("btnAddSample").addEventListener("dblclick", function () { });
+      renderWho();
+      bootCloud();
+    }
+
+    init();
+
+  } catch (err) {
+    var el = document.createElement("div");
+    el.style.cssText = "padding:20px;font-family:system-ui,sans-serif;color:#a5281f";
+    el.textContent = "页面脚本初始化失败：" + (err && err.message ? err.message : "未知错误") + "。请用系统浏览器打开，或重新导入文件。";
+    document.body.insertBefore(el, document.body.firstChild);
+  }
+})();
+</script>
+<script>
+/* 首次使用检测：云端表不存在时，在登录卡片上给出初始化入口 */
+(function () {
+  var B = "https://gniwmbfpntgqguubxwwj.supabase.co";
+  var K = "sb_publishable_a5C8NQ3_cnk5PPvU7P25Uw_IoCVsxUf";
+  try {
+    fetch(B + "/rest/v1/lmo_records?select=id&limit=1", {
+      headers: { "apikey": K, "Authorization": "Bearer " + K }
+    }).then(function (r) {
+      if (r.status === 404) {
+        var el = document.getElementById("initBar");
+        if (el) el.style.display = "flex";
+      }
+    }).catch(function () {});
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
