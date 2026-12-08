@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
-<title>低钼生铁检测记录 · 验收班（云端版）</title>
+<title>含钼生铁检测记录 · 验收班（云端版）</title>
 <style>
   :root{
     --canvas:#eef1f4;
@@ -152,6 +152,26 @@
   .cell:focus-within{border-color:var(--focus);box-shadow:0 0 0 1px var(--focus);background:#fff}
   .cell.is-filled{background:var(--accent-soft);border-color:#b9cfe2}
   .cell.is-out{background:var(--bad-soft);border-color:#e0b3ae}
+  .cell .del{
+    position:absolute;top:1px;right:1px;
+    width:19px;height:19px;padding:0;line-height:1;
+    border:0;background:transparent;color:#b9c4cd;
+    font-size:15px;font-family:inherit;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    border-radius:6px;-webkit-tap-highlight-color:transparent;
+  }
+  .cell .del:active{background:#f2d6d3;color:#a33}
+  .staff-tb{width:100%;border-collapse:collapse;font-size:13px}
+  .staff-tb th,.staff-tb td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:middle}
+  .staff-tb th{font-weight:600;color:var(--ink-3);font-size:12px;background:#f7f9fb}
+  .staff-tb td.em{font-size:12px;color:var(--ink-3);word-break:break-all}
+  .staff-tb .tag{display:inline-block;padding:1px 7px;border-radius:20px;font-size:11.5px;line-height:1.6}
+  .staff-tb .tag.admin{background:rgba(255,214,140,.35);color:#8a5a00}
+  .staff-tb .tag.ok{background:rgba(26,107,79,.12);color:#1a6b4f}
+  .staff-tb .tag.wait{background:rgba(192,57,43,.12);color:#b03a2e}
+  .staff-tb .mini{border:1px solid var(--line);background:#fff;color:var(--accent);border-radius:6px;padding:4px 9px;font-size:12.5px;font-family:inherit;cursor:pointer;margin-right:6px}
+  .staff-tb .mini:active{background:#eef4fa}
+  .staff-tb .mini.ok{background:var(--ok);border-color:var(--ok);color:#fff}
 
   .live{
     display:flex;flex-wrap:wrap;gap:var(--sp-4);
@@ -357,7 +377,7 @@
       <button type="button" onclick="window.open('setup.html','_blank')" style="margin-left:auto;flex:none;color:#fff;background:#a35b00;border:0;cursor:pointer;font-family:inherit;padding:6px 12px;border-radius:7px;font-weight:600;font-size:13px;white-space:nowrap">去初始化</button>
     </div>
     <div class="auth-brand">
-      <h2>低钼生铁检测</h2>
+      <h2>含钼生铁检测</h2>
       <p>沙钢永兴特钢 · 技术质量处验收班</p>
     </div>
     <label class="fld"><span>邮箱</span><input type="email" id="aEmail" autocomplete="username" inputmode="email" placeholder="与异常填报系统同一账号"></label>
@@ -372,7 +392,7 @@
 
 <header class="topbar">
   <div class="wrap">
-    <h1>低钼生铁检测记录</h1>
+    <h1>含钼生铁检测记录</h1>
     <span class="sub">验收班 · 手持X荧光仪</span>
     <span class="spacer"></span>
     <span class="stat">今日已检 <b id="statCars">0</b> 车</span>
@@ -422,7 +442,7 @@
         <h2>样本检测值</h2>
         <span class="hint" id="sampleHint">每车至少 27 个样品，保留 3 位小数</span>
         <span class="spacer"></span>
-        <button class="btn btn-sm" type="button" id="btnAddSample">+ 增加样本</button>
+        <button class="btn btn-sm" type="button" id="btnAddSample">+ 增加 1 个</button>
         <button class="btn btn-sm" type="button" id="btnClearSamples">清空</button>
       </div>
       <div class="card-bd">
@@ -473,8 +493,8 @@
         <button class="btn btn-sm" type="button" id="btnClearFilter">重置</button>
         <span class="spacer"></span>
         <button class="btn btn-sm" type="button" id="btnImportPkg" title="导入其他手机导出的数据包，可一次选多个文件">导入数据包</button>
-        <button class="btn btn-sm" type="button" id="btnPrintSel" title="只导出已勾选的车次">打印勾选</button>
-        <button class="btn btn-sm" type="button" id="btnPrintAll" title="按当前筛选条件导出，一车一页">导出当前筛选</button>
+        <button class="btn btn-sm" type="button" id="btnPrintSel" title="只导出已勾选的车次，Word 格式">导出勾选</button>
+        <button class="btn btn-sm" type="button" id="btnPrintAll" title="按当前筛选条件导出，一车一页，Word 格式">导出筛选</button>
         <button class="btn btn-sm" type="button" id="btnExpSumFiltered" title="按当前筛选条件导出汇总 Excel">导出汇总</button>
       </div>
       <div class="ledger-sum" id="ledgerSum"></div>
@@ -488,13 +508,14 @@
       <div class="card-hd"><h2>判定与默认值</h2></div>
       <div class="card-bd">
         <div class="setting-row">
-          <label class="fld"><span>钼含量控制上限（%）</span><input type="number" id="sLimit" step="0.001" min="0" placeholder="留空则不判定"></label>
+          <label class="fld"><span>钼含量控制下限（%）</span><input type="number" id="sLimit" step="0.001" min="0" placeholder="留空则不判定"></label>
+          <label class="fld"><span>内控编号</span><input type="text" id="sCtrlNo" placeholder="如 内控-JS-2026-07；留空则打印时留横线手填"></label>
           <label class="fld"><span>取样人员（常用名）</span><input type="text" id="sSampler" placeholder="如 张三"></label>
           <label class="fld"><span>检测人员（常用名）</span><input type="text" id="sTester" placeholder="如 李四"></label>
           <label class="fld"><span>采购人员（常用名）</span><input type="text" id="sBuyer" placeholder="如 王五"></label>
           <label class="fld"><span>删除/清空密码</span><input type="text" id="sPwd" autocomplete="off"></label>
         </div>
-        <p class="note">控制上限填了以后，平均值超过上限的记录会在台账和打印页上标红；留空只算平均值、不做判定。删除、清空操作需要密码。</p>
+        <p class="note">控制下限填了以后，平均值低于下限的记录会在台账和打印页上判为「不合格」并标红；留空只算平均值、不做判定。删除、清空操作需要密码。</p>
         <p class="note is-ok" style="margin-top:8px"><b>三个「常用名」是干什么的</b>：在这里把名字填一次并保存，以后每录一车，录入页的取样、检测、采购三栏会自动带出这三个名字，不用每车重打。遇到换人当班，直接在录入页把那一栏改掉就行，已保存的记录不受影响。</p>
         <div class="actions">
           <button class="btn btn-primary" type="button" id="btnSaveSetting">保存设置</button>
@@ -506,9 +527,9 @@
     <div class="card">
       <div class="card-hd"><h2>导出与打印</h2></div>
       <div class="card-bd">
-        <p class="note">导出的是文件，用微信文件传输助手、U盘或数据线拷到办公电脑。打印页是单个 HTML 文件，电脑上用浏览器打开后按 Ctrl+P 打印，含三方签字栏。</p>
+        <p class="note">导出的是 Word 文件（.doc），用微信文件传输助手或 U 盘拷到办公电脑，双击用 Word 打开，直接 Ctrl+P 就是 A4 一车一页，带三方签字栏，不用再调版式。</p>
         <div class="actions" style="margin-bottom:12px">
-          <button class="btn" type="button" id="btnExpPrint">导出全部打印页（HTML）</button>
+          <button class="btn" type="button" id="btnExpPrint">导出台账（Word，A4）</button>
           <button class="btn" type="button" id="btnExpSummary">导出汇总表（Excel）</button>
           <button class="btn" type="button" id="btnExpDetail">导出样本明细（Excel）</button>
         </div>
@@ -524,14 +545,22 @@
       </div>
     </div>
 
+    <div class="card" id="staffCard" style="display:none">
+      <div class="card-hd"><h2>人员管理</h2><span class="hint">仅管理员可见</span></div>
+      <div class="card-bd">
+        <div id="staffBox"></div>
+        <p class="note" style="margin-top:10px">新员工账号在「异常信息填报系统」里注册并由管理员审批，本系统直接沿用同一套账号。初始密码由管理员设定，员工登录后可在那边自行修改。忘记密码时点「重置密码」，系统会往该邮箱发一封重置邮件。</p>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-hd"><h2>使用说明</h2></div>
       <div class="card-bd" style="font-size:14px;color:var(--ink-2);line-height:1.75">
-        <p style="margin:0 0 10px"><b style="color:var(--ink)">1. 装到手机</b><br>把这个 HTML 文件用微信发到手机，安卓在文件管理器里点开、选浏览器打开；苹果存到「文件」App，长按选「共享 → 用 Safari 打开」。建议再点浏览器菜单里的「添加到主屏幕」，以后像 App 一样点开。</p>
-        <p style="margin:0 0 10px"><b style="color:var(--ink)">2. 现场录入</b><br>先填车辆信息，再按九宫格编号逐点录入。数据只存在本机浏览器里，不联网也不上传，断网照常用。</p>
-        <p style="margin:0 0 10px"><b style="color:var(--ink)">3. 多人填报汇总（文书这一步）</b><br>每个检测人员在自己手机上填完，进设置页点「导出数据包」，把 JSON 文件用微信发给文书。文书在办公电脑打开本页面 → 进「检测台账」→ 点「导入数据包」，一次把所有人的文件都选上，台账就变成全员汇总视图。顶部会显示当前显示多少车、多少个样本、每个检测人员各多少车；用「全部检测人员」下拉可以只看某一个人的。</p>
-        <p style="margin:0 0 10px"><b style="color:var(--ink)">4. 导出打印</b><br>台账里勾选车次点「打印勾选」（或「打印全部」），导出的 HTML 在电脑浏览器里打开按 Ctrl+P，一车一页、带三方签字栏；汇总报送用「导出汇总表」，逐车明细用「导出样本明细」。</p>
-        <p style="margin:0"><b style="color:var(--ink)">5. 注意</b><br>数据只存在本机浏览器里，换手机、清缓存、换浏览器都会丢，定期导出数据包留底。不同手机之间不自动同步，靠导入数据包合并。</p>
+        <p style="margin:0 0 10px"><b style="color:var(--ink)">1. 打开与登录</b><br>手机浏览器打开上面那个网址，建议点菜单里的「添加到主屏幕」，以后像 App 一样点开。账号由管理员统一分配，第一次登录用管理员给的初始密码，登录后在「设置 → 修改密码」里改成自己的。</p>
+        <p style="margin:0 0 10px"><b style="color:var(--ink)">2. 现场录入</b><br>先填车号、供货单位、抽号编号，再按九宫格顺序逐点录入样品值。默认 27 个格子，按规程每车至少 27 个；点多了一个样，点「+ 增加 1 个」加一格，加错了点格子右上角的「×」删掉，删到 27 个就删不动了。</p>
+        <p style="margin:0 0 10px"><b style="color:var(--ink)">3. 判定标准</b><br>在「设置」里填「钼含量控制下限」。平均值低于下限的，台账和打印页上自动判为「不合格」并标红；留空只算平均值、不做判定。下限以后调整，直接改这个数就行，历史记录按当时的值判定。</p>
+        <p style="margin:0 0 10px"><b style="color:var(--ink)">4. 导出台账</b><br>台账里勾选车次点「导出勾选」，或者按筛选条件点「导出筛选」，导出的是 Word 文件，一车一页 A4、带三方签字栏。编号按 <b>HMST-年月日-序号</b> 自动生成，同一天第一车是 001、第二车 002，第二天从 001 重新开始。内控编号在「设置」里填，填一次以后每张表都带上，留空就印一道横线手填。</p>
+        <p style="margin:0"><b style="color:var(--ink)">5. 人员与密码</b><br>管理员在「设置 → 人员管理」里能看到全部人员名单，新注册的账号显示「待审批」，点「通过」才能用；有人忘记密码，点他那行的「重置密码」，系统往他邮箱发一封重置邮件。普通检测员看不到这个区块。</p>
       </div>
     </div>
   </section>
@@ -596,7 +625,7 @@
       var code = e.data && (e.data.code || e.data.error_code);
       var msg = String(e.message || "");
       if (code === "PGRST205" || code === "42P01" || /Could not find the table|relation .* does not exist/i.test(msg)) {
-        return "云端还没有建表，请先在 Supabase 的 SQL Editor 执行「低钼生铁_建表.sql」";
+        return "云端还没有建表，请先在 Supabase 的 SQL Editor 执行「含钼生铁_建表.sql」";
       }
       if (code === "42501" || e.status === 403) return "没有权限，账号可能还没审批通过";
       if (e.status === 401) return "登录已过期，请重新登录";
@@ -718,7 +747,7 @@
     function judgeOf(avg) {
       var lim = limitNum();
       if (!isFinite(lim) || !isFinite(avg)) return "";
-      return avg > lim ? "超上限" : "符合";
+      return avg < lim ? "不合格" : "合格";
     }
 
     function toRow(rec) {
@@ -841,6 +870,7 @@
       cloud.on = true;
       $("authMask").classList.add("is-off");
       renderWho();
+      renderStaff();
       var bi = $("btnImportPkg");
       if (bi) bi.style.display = "none";
       var pn = $("pkgNote");
@@ -995,6 +1025,7 @@
       sampler: "",
       tester: "",
       buyer: "",
+      ctrlNo: "",
       pwd: "8888"
     };
 
@@ -1086,8 +1117,8 @@
     function judgeText(avg) {
       var lim = limitNum();
       if (!isFinite(lim) || !isFinite(avg)) return { text: "", cls: "" };
-      if (avg > lim) return { text: "超上限 " + fixed3(lim), cls: "bad" };
-      return { text: "符合上限", cls: "ok" };
+      if (avg < lim) return { text: "不合格", cls: "bad" };
+      return { text: "合格", cls: "ok" };
     }
 
     /* ================= 页签 ================= */
@@ -1100,19 +1131,25 @@
         panel.classList.toggle("is-on", on);
       });
       if (name === "ledger") renderLedger();
+      if (name === "setting") renderStaff();
       window.scrollTo(0, 0);
     }
 
     /* ================= 样本格 ================= */
-    function buildGrid() {
+    function buildGrid(values) {
       var grid = $("sampleGrid");
-      var existing = [];
-      var inputs = grid.querySelectorAll("input");
-      for (var i = 0; i < inputs.length; i++) existing.push(inputs[i].value);
+      var existing;
+      if (values) {
+        existing = values;
+      } else {
+        existing = [];
+        var inputs = grid.querySelectorAll("input");
+        for (var i = 0; i < inputs.length; i++) existing.push(inputs[i].value);
+      }
 
       grid.innerHTML = "";
       for (var k = 0; k < sampleCount; k++) {
-        var wrap = document.createElement("label");
+        var wrap = document.createElement("div");
         wrap.className = "cell";
         var idx = document.createElement("span");
         idx.className = "idx";
@@ -1123,12 +1160,38 @@
         inp.autocomplete = "off";
         inp.setAttribute("aria-label", "第 " + (k + 1) + " 个样品");
         inp.value = existing[k] || "";
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "del";
+        del.textContent = "\u00d7";
+        del.title = "删除这一格";
+        del.setAttribute("aria-label", "删除第 " + (k + 1) + " 个样品");
+        del.addEventListener("click", (function (pos) {
+          return function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            removeSampleAt(pos);
+          };
+        })(k));
         wrap.appendChild(idx);
         wrap.appendChild(inp);
+        wrap.appendChild(del);
         grid.appendChild(wrap);
       }
       bindGridEvents();
       refreshLive();
+    }
+
+    function removeSampleAt(pos) {
+      if (sampleCount <= MIN_SAMPLES) {
+        toast("规程要求每车至少 " + MIN_SAMPLES + " 个样品，不能再删");
+        return;
+      }
+      var vals = readSamples();
+      vals.splice(pos, 1);
+      sampleCount = Math.max(MIN_SAMPLES, vals.length);
+      buildGrid(vals);
+      toast("已删除第 " + (pos + 1) + " 个，现在 " + sampleCount + " 个");
     }
 
     function bindGridEvents() {
@@ -1196,7 +1259,7 @@
         var v = num(inputs[k].value);
         cell.classList.toggle("is-filled", isFinite(v));
         var oorCell = isFinite(v) && (v < 0.08 || v > 4.85);
-        cell.classList.toggle("is-out", isFinite(v) && ((isFinite(lim) && v > lim) || oorCell));
+        cell.classList.toggle("is-out", isFinite(v) && ((isFinite(lim) && v < lim) || oorCell));
       }
       var s = stat(vals);
       $("liveCount").textContent = filled;
@@ -1391,17 +1454,20 @@
         return;
       }
       var lim = limitNum();
+      var seqMap = daySeqMap(records);
       var html = "";
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
-        var over = isFinite(lim) && isFinite(r.avg) && r.avg > lim;
+        var over = isFinite(lim) && isFinite(r.avg) && r.avg < lim;
+        var _seq = seqMap[r.id];
+        var _no = _seq ? "HMST-" + String(r.date || "").replace(/-/g, "") + "-" + ("00" + _seq).slice(-3) : "";
         var checked = selected[r.id] ? " checked" : "";
         html += '<details class="rec" data-id="' + r.id + '">';
         html += "<summary>";
         html += '<span class="d">' + r.date + "</span>";
         html += '<span class="main"><span class="t1">' + esc(r.carNo) + " · " + esc(r.supplier) + "</span>";
-        html += '<span class="t2">抽号 ' + esc(r.drawNo) + " · " + r.samples.length + " 个样本 · " + esc(r.tester || "—") + "</span></span>";
-        html += '<span class="val"><b>' + fixed3(r.avg) + "</b><small class=\"" + (over ? "is-bad" : (isFinite(lim) ? "is-ok" : "")) + "\">" + (isFinite(lim) ? (over ? "超上限" : "符合") : "未设上限") + "</small></span>";
+        html += '<span class="t2">' + (_no ? esc(_no) + " · " : "") + "抽号 " + esc(r.drawNo) + " · " + r.samples.length + " 个样本 · " + esc(r.tester || "—") + "</span></span>";
+        html += '<span class="val"><b>' + fixed3(r.avg) + "</b><small class=\"" + (over ? "is-bad" : (isFinite(lim) ? "is-ok" : "")) + "\">" + (isFinite(lim) ? (over ? "不合格" : "合格") : "未设下限") + "</small></span>";
         html += "</summary>";
         html += '<div class="rec-bd">';
         html += '<div class="samples">';
@@ -1416,7 +1482,7 @@
         html += '<div class="actions">';
         html += '<label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2)"><input type="checkbox" data-pick="' + r.id + '"' + checked + "> 选中打印</label>";
         html += '<span class="spacer"></span>';
-        html += '<button class="btn btn-sm" type="button" data-act="print" data-id="' + r.id + '">打印这张</button>';
+        html += '<button class="btn btn-sm" type="button" data-act="print" data-id="' + r.id + '">导出这张</button>';
         html += '<button class="btn btn-sm btn-danger" type="button" data-act="del" data-id="' + r.id + '">删除</button>';
         html += "</div></div></details>";
       }
@@ -1474,7 +1540,7 @@
       h += "</tr>";
       for (var r = 0; r < rows.length; r++) {
         var x = rows[r];
-        var over = isFinite(lim) && x.avg > lim;
+        var over = isFinite(lim) && x.avg < lim;
         h += "<tr>";
         h += "<td>" + (r + 1) + "</td>";
         h += "<td>" + csvSafe(x.date) + "</td>";
@@ -1487,7 +1553,7 @@
         h += "<td>" + fixed3(x.min) + "</td>";
         h += "<td>" + fixed3(x.max) + "</td>";
         h += "<td>" + fixed3(x.range) + "</td>";
-        h += "<td>" + (isFinite(lim) ? (over ? "超上限" : "符合") : "") + "</td>";
+        h += "<td>" + (isFinite(lim) ? (over ? "不合格" : "合格") : "") + "</td>";
         h += "<td>" + csvSafe(x.sampler) + "</td>";
         h += "<td>" + csvSafe(x.tester) + "</td>";
         h += "<td>" + csvSafe(x.buyer) + "</td>";
@@ -1518,88 +1584,100 @@
       return h;
     }
 
-    function buildPrintHtml(input) {
-      var lim = limitNum();
-      var rows = input.slice().sort(function (a, b) {
-        var d = String(a.submittedAt || "").localeCompare(String(b.submittedAt || ""));
-        return d !== 0 ? d : String(a.id).localeCompare(String(b.id));
-      });
-      var css = [
-        "@page{size:A4 portrait;margin:13mm 12mm}",
-        "*{box-sizing:border-box}",
-        "body{font-family:SimSun,'宋体',serif;color:#000;margin:0;font-size:10.5pt;line-height:1.5}",
-        ".sheet{page-break-after:always;min-height:262mm;display:flex;flex-direction:column}",
-        ".sheet:last-child{page-break-after:auto}",
-        ".hd{text-align:center;margin-bottom:3mm;border-bottom:1.2pt solid #000;padding-bottom:2.5mm}",
-        ".hd .org{font-size:11pt;letter-spacing:.32em}",
-        ".hd h2{font-size:16pt;margin:1.5mm 0 0;font-family:SimHei,'黑体',sans-serif;letter-spacing:.12em;font-weight:normal}",
-        ".no{font-size:8.5pt;display:flex;justify-content:space-between;margin-top:2.5mm}",
-        "table{width:100%;border-collapse:collapse;table-layout:fixed}",
-        "th,td{border:1px solid #000;padding:2.6mm 1.4mm;font-size:9.5pt;word-break:break-all}",
-        "th{background:#f0f0f0;font-weight:normal;text-align:center}",
-        ".kv td{padding:2.6mm 1.6mm}",
-        ".kv td.k{background:#f6f6f6;text-align:center;width:14%}",
-        ".kv td.v{width:36%}",
-        ".smp{margin-top:3.5mm}",
-        ".smp th{font-size:9pt;padding:1.6mm 1mm}",
-        ".smp td{text-align:center;padding:1.6mm 0.6mm 2mm;line-height:1.2}",
-        ".smp td .n{display:block;font-size:8pt;color:#555;font-family:SimSun,serif;margin-bottom:0.6mm}",
-        ".smp td .v{display:block;font-size:9.5pt;font-family:'Times New Roman',serif;font-weight:bold;letter-spacing:-0.2pt}",
-        ".res{margin-top:3.5mm}",
-        ".res td{text-align:center;padding:2.8mm 1.4mm}",
-        ".res .big{font-size:14pt;font-weight:bold}",
-        ".res .k{background:#f6f6f6;font-size:9pt}",
-        ".sign-block{margin-top:auto;padding-top:8mm}",
-        ".sign{display:flex;justify-content:space-between;gap:8mm}",
-        ".sign div{flex:1;border-bottom:1px solid #000;height:16mm}",
-        ".sign-lb{margin-top:2mm;display:flex;justify-content:space-between;gap:8mm;font-size:9.5pt}",
-        ".sign-lb span{flex:1;text-align:center}",
-        ".foot{margin-top:5mm;font-size:8.5pt;color:#333;line-height:1.65;border-top:1px solid #999;padding-top:2.5mm}",
-        ".bad{color:#b00;font-weight:bold}",
-        "@media screen{body{background:#e6eaee;padding:18px 0}" +
-          ".sheet{background:#fff;max-width:210mm;margin:0 auto 18px;padding:13mm 12mm;box-shadow:0 2px 10px rgba(18,33,46,.16)}" +
-          ".print-tip{max-width:210mm;margin:0 auto 14px;font-size:12pt;color:#12212e;text-align:center}}",
-        "@media print{.print-tip{display:none}}"
-      ].join("");
-
-      function cellPair(k1, v1, k2, v2) {
-        return "<tr><td class='k'>" + k1 + "</td><td class='v'>" + esc(v1 || "") +
-          "</td><td class='k'>" + k2 + "</td><td class='v'>" + esc(v2 || "") + "</td></tr>";
+    function daySeqMap(all) {
+      var byDate = {};
+      for (var i = 0; i < all.length; i++) {
+        var d = String(all[i].date || "");
+        if (!byDate[d]) byDate[d] = [];
+        byDate[d].push(all[i]);
       }
-
-      var asc = records.slice().sort(function (a, b) {
-        var c = String(a.submittedAt || "").localeCompare(String(b.submittedAt || ""));
-        return c !== 0 ? c : String(a.id || "").localeCompare(String(b.id || ""));
+      var map = {};
+      Object.keys(byDate).forEach(function (d) {
+        var arr = byDate[d].slice().sort(function (a, b) {
+          var c = String(a.submittedAt || "").localeCompare(String(b.submittedAt || ""));
+          return c !== 0 ? c : String(a.id || "").localeCompare(String(b.id || ""));
+        });
+        for (var k = 0; k < arr.length; k++) map[arr[k].id] = k + 1;
       });
+      return map;
+    }
+
+    function buildPrintDoc(input) {
+      var lim = limitNum();
+      var ctrl = String(settings.ctrlNo || "").trim();
+      var rows = input.slice().sort(function (a, b) {
+        var d = String(a.date || "").localeCompare(String(b.date || ""));
+        if (d !== 0) return d;
+        var e = String(a.submittedAt || "").localeCompare(String(b.submittedAt || ""));
+        return e !== 0 ? e : String(a.id).localeCompare(String(b.id));
+      });
+      var seqMap = daySeqMap(records);
+      var COLS_N = 9;
 
       function hms(s) {
         s = String(s || "");
         return s.length >= 19 ? s.slice(11) : s;
       }
+      function kv(k1, v1, k2, v2) {
+        return "<tr><td class='k' style='width:15%'>" + k1 + "</td><td style='width:35%'>" + esc(v1 || "") +
+          "</td><td class='k' style='width:15%'>" + k2 + "</td><td style='width:35%'>" + esc(v2 || "") + "</td></tr>";
+      }
 
-      var COLS_N = 9;
+      var css = [
+        "@page Section1{size:210mm 297mm;margin:14mm 12mm 14mm 12mm;mso-page-orientation:portrait;}",
+        "div.Section1{page:Section1}",
+        "body{font-family:SimSun,'\u5b8b\u4f53',serif;font-size:10.5pt;color:#000;margin:0;}",
+        "table{border-collapse:collapse;width:100%;table-layout:fixed;mso-table-lspace:0pt;mso-table-rspace:0pt;}",
+        "td,th{border:1pt solid #000;padding:2.2mm 1.4mm;font-size:9.5pt;vertical-align:middle;word-break:break-all;}",
+        ".hd{text-align:center;padding-bottom:2mm;}",
+        ".hd .org{font-size:11pt;letter-spacing:.3em;}",
+        ".hd h1{font-size:16pt;font-family:SimHei,'\u9ed1\u4f53',sans-serif;font-weight:normal;letter-spacing:.1em;margin:1.5mm 0 2mm;}",
+        ".no{width:100%;font-size:8.5pt;border:0;}",
+        ".no td{border:0;padding:0;}",
+        ".kv td.k{background:#f2f2f2;text-align:center;}",
+        ".smp{margin-top:3mm;}",
+        ".smp td{text-align:center;padding:1.6mm 0.6mm;line-height:1.25;}",
+        ".smp td .n{display:block;font-size:7.5pt;color:#555;}",
+        ".smp td .v{display:block;font-size:9.5pt;}",
+        ".res{margin-top:3mm;}",
+        ".res td.k{background:#f2f2f2;text-align:center;}",
+        ".res .big{font-size:13pt;font-weight:bold;}",
+        ".bad{color:#b00;font-weight:bold;}",
+        ".sign{margin-top:12mm;border:0;}",
+        ".sign td{border:0;padding:0 5mm;}",
+        ".sign .ln{height:14mm;border-bottom:1pt solid #000;}",
+        ".sign .lb{text-align:center;font-size:9.5pt;padding-top:2mm;}"
+      ].join("");
+
       var body = "";
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
-        var over = isFinite(lim) && r.avg > lim;
-        var seq = 0;
-        for (var q = 0; q < asc.length; q++) { if (asc[q].id === r.id) { seq = q + 1; break; } }
+        var bad = isFinite(lim) && r.avg < lim;
+        var seq = seqMap[r.id] || (i + 1);
+        var dstr = String(r.date || "").replace(/-/g, "");
+        var no = "HMST-" + dstr + "-" + ("00" + seq).slice(-3);
         var t1 = hms(r.firstInputAt || r.submittedAt);
         var t2 = hms(r.submittedAt);
-        var period = (t1 && t2 && t1 !== t2) ? (t1 + " ~ " + t2) : (t2 || t1 || "—");
+        var period = (t1 && t2 && t1 !== t2) ? (t1 + " \u81f3 " + t2) : (t2 || t1 || "\u2014");
 
-        body += "<div class='sheet'>";
-        body += "<div class='hd'><div class='org'>沙钢永兴特钢</div>";
-        body += "<h2>低钼生铁检测记录表</h2>";
-        body += "<div class='no'><span>编号：DMRT-" + esc(String(r.date).replace(/-/g, "")) + "-" + String(seq).padStart(3, "0") + "</span>";
-        body += "<span>样品 " + r.samples.length + " 个</span></div></div>";
+        if (i > 0) body += "<br clear=all style='mso-special-character:line-break;page-break-before:always'>";
+        body += "<div>";
+        body += "<div class='hd'><div class='org'>\u6c99\u94a2\u6c38\u5174\u7279\u94a2</div>";
+        body += "<h1>\u542b\u94bc\u751f\u94c1\u68c0\u6d4b\u8bb0\u5f55\u8868</h1></div>";
 
-        body += "<table class='kv'>";
-        body += cellPair("车号", r.carNo, "检测日期", r.date);
-        body += cellPair("供货单位", r.supplier, "抽号编号", r.drawNo);
-        body += cellPair("净重（吨）", r.weight, "样品数量", r.samples.length + " 个");
-        body += "<tr><td class='k'>检测依据</td><td class='v' colspan='3'>YB/T 6191.1《废钢铁分析方法》；手持式能量色散X射线荧光光谱法半定量法（X射线管功率≥2W，分辨率≤180eV）</td></tr>";
-        body += cellPair("检测时段", period, "留痕", r.photo ? "已上传无人计量系统" : "未标记上传");
+        body += "<table class='no'><tr>";
+        body += "<td style='text-align:left;width:40%'>\u7f16\u53f7\uff1a" + no + "</td>";
+        body += "<td style='text-align:center;width:34%'>\u5185\u63a7\u7f16\u53f7\uff1a" +
+          (ctrl ? "<b>" + esc(ctrl) + "</b>" : "<span style='display:inline-block;min-width:24mm;border-bottom:1pt solid #000'>&nbsp;</span>") + "</td>";
+        body += "<td style='text-align:right;width:26%'>\u6837\u54c1 " + r.samples.length + " \u4e2a</td>";
+        body += "</tr></table>";
+
+        body += "<table class='kv' style='margin-top:2mm'>";
+        body += kv("\u8f66\u53f7", r.carNo, "\u68c0\u6d4b\u65e5\u671f", r.date);
+        body += kv("\u4f9b\u8d27\u5355\u4f4d", r.supplier, "\u62bd\u53f7\u7f16\u53f7", r.drawNo);
+        body += kv("\u51c0\u91cd\uff08\u5428\uff09", r.weight, "\u6837\u54c1\u6570\u91cf", r.samples.length + " \u4e2a");
+        body += "<tr><td class='k'>\u68c0\u6d4b\u4f9d\u636e</td><td colspan='3'>YB/T 6191.1\u300a\u5e9f\u94a2\u94c1\u5206\u6790\u65b9\u6cd5\u300b\uff1b\u624b\u6301\u5f0f\u80fd\u91cf\u8272\u6563X\u5c04\u7ebf\u8367\u5149\u5149\u8c31\u6cd5\u534a\u5b9a\u91cf\u6cd5\uff08X\u5c04\u7ebf\u7ba1\u529f\u7387\u22652W\uff0c\u5206\u8fa8\u7387\u2264180eV\uff09</td></tr>";
+        body += kv("\u68c0\u6d4b\u65f6\u6bb5", period, "\u7559\u75d5", r.photo ? "\u5df2\u4e0a\u4f20\u65e0\u4eba\u8ba1\u91cf\u7cfb\u7edf" : "\u672a\u4e0a\u4f20");
         body += "</table>";
 
         body += "<table class='smp'>";
@@ -1620,33 +1698,32 @@
         body += "</table>";
 
         body += "<table class='res'><tr>";
-        body += "<td class='k' style='width:22%'>平均值（结算值）</td><td class='big' style='width:18%'>" + fixed3(r.avg) + "</td>";
-        body += "<td class='k' style='width:13%'>最低值</td><td style='width:13%'>" + fixed3(r.min) + "</td>";
-        body += "<td class='k' style='width:13%'>最高值</td><td style='width:21%'>" + fixed3(r.max) + "</td>";
+        body += "<td class='k' style='width:22%'>\u5e73\u5747\u503c\uff08\u7ed3\u7b97\u503c\uff09</td><td class='big' style='width:18%'>" + fixed3(r.avg) + "</td>";
+        body += "<td class='k' style='width:13%'>\u6700\u4f4e\u503c</td><td style='width:13%'>" + fixed3(r.min) + "</td>";
+        body += "<td class='k' style='width:13%'>\u6700\u9ad8\u503c</td><td style='width:21%'>" + fixed3(r.max) + "</td>";
         body += "</tr><tr>";
-        body += "<td class='k'>波动范围</td><td>" + fixed3(r.range) + "</td>";
-        body += "<td class='k'>判定</td><td colspan='3' class='" + (over ? "bad" : "") + "'>" + (isFinite(lim) ? (over ? "超上限" : "符合") : "—") + "</td>";
+        body += "<td class='k'>\u6ce2\u52a8\u8303\u56f4</td><td>" + fixed3(r.range) + "</td>";
+        body += "<td class='k'>\u5224\u5b9a</td><td colspan='3' class='" + (bad ? "bad" : "") + "'>" +
+          (isFinite(lim) ? (bad ? "\u4e0d\u5408\u683c" : "\u5408\u683c") : "\u2014") + "</td>";
         body += "</tr></table>";
 
         if (r.remark) {
-          body += "<table class='kv' style='margin-top:3.5mm'><tr><td class='k' style='width:14%'>备注</td><td class='v' colspan='3' style='width:86%'>" + esc(r.remark) + "</td></tr></table>";
+          body += "<table class='kv' style='margin-top:3mm'><tr><td class='k' style='width:15%'>\u5907\u6ce8</td><td colspan='3'>" + esc(r.remark) + "</td></tr></table>";
         }
 
-        body += "<div class='sign-block'>";
-        body += "<div class='sign'><div></div><div></div><div></div></div>";
-        body += "<div class='sign-lb'><span>检测人员（签字）</span><span>取样人员（签字）</span><span>供应处采购人员（签字）</span></div>";
-        var footTxt = "注：1. 每车按九宫格法划分待检区域并编号，逐点检测，单点测量时间不少于 10 秒，读数稳定后记录，数据保留 3 位小数。2. 平均值为该车钼含量结算依据；波动范围为该车最高值与最低值之差，供参考。3. 本表由检测人员、取样人员、供应处采购人员共同签字确认后，交验收班保存。";
-        if (isFinite(lim)) footTxt += "4. 判定依据钼含量内控上限 " + fixed3(lim) + "%，平均值超过上限判为超上限。";
-        body += "<div class='foot'>" + footTxt + "</div>";
-        body += "</div>";
+        body += "<table class='sign'><tr>";
+        body += "<td style='width:33%'><div class='ln'></div><div class='lb'>\u68c0\u6d4b\u4eba\u5458\uff08\u7b7e\u5b57\uff09</div></td>";
+        body += "<td style='width:33%'><div class='ln'></div><div class='lb'>\u53d6\u6837\u4eba\u5458\uff08\u7b7e\u5b57\uff09</div></td>";
+        body += "<td style='width:34%'><div class='ln'></div><div class='lb'>\u7126\u5316\u5904\u4fdd\u9a8c\u4eba\u5458\uff08\u7b7e\u5b57\uff09</div></td>";
+        body += "</tr></table>";
         body += "</div>";
       }
 
-      return "<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'>" +
-        "<meta name='viewport' content='width=device-width,initial-scale=1'>" +
-        "<title>低钼生铁检测记录表</title><style>" + css + "</style></head><body>" +
-        "<p class='print-tip'>浏览器里按 Ctrl+P（Mac 为 ⌘+P）打印；共 " + rows.length + " 车，每车一页。</p>" + body +
-        "<script>window.onload=function(){setTimeout(function(){window.print();},350);};<\/script></body></html>";
+      return "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>" +
+        "<head><meta charset='utf-8'><title>\u542b\u94bc\u751f\u94c1\u68c0\u6d4b\u8bb0\u5f55\u8868</title>" +
+        "<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->" +
+        "<style>" + css + "</style></head>" +
+        "<body><div class=Section1>" + body + "</div></body></html>";
     }
 
     /* ================= 密码门 ================= */
@@ -1683,9 +1760,10 @@
 
       $("btnAddSample").addEventListener("click", function () {
         if (sampleCount >= MAX_SAMPLES) { toast("最多 " + MAX_SAMPLES + " 个样品"); return; }
-        sampleCount += 3;
+        var vals = readSamples();
+        sampleCount += 1;
         if (sampleCount > MAX_SAMPLES) sampleCount = MAX_SAMPLES;
-        buildGrid();
+        buildGrid(vals);
       });
 
       $("btnClearSamples").addEventListener("click", function () {
@@ -1726,7 +1804,7 @@
         var rec = records.filter(function (x) { return x.id === id; })[0];
         if (!rec) return;
         if (act === "print") {
-          download(buildPrintHtml([rec]), "低钼生铁检测记录_" + rec.date + "_" + rec.carNo + ".html", "text/html;charset=utf-8");
+          download(buildPrintDoc([rec]), "含钼生铁检测记录_" + rec.date + "_" + rec.carNo + ".doc", "application/msword;charset=utf-8");
         } else if (act === "del") {
           askPassword("删除记录需要密码", function () {
             var wasSynced = !!rec.synced;
@@ -1748,40 +1826,40 @@
       $("btnPrintSel").addEventListener("click", function () {
         var picks = records.filter(function (r) { return selected[r.id]; });
         if (!picks.length) { toast("先勾选要打印的车次"); return; }
-        download(buildPrintHtml(picks), "低钼生铁检测记录_选中" + picks.length + "车.html", "text/html;charset=utf-8");
+        download(buildPrintDoc(picks), "含钼生铁检测记录_选中" + picks.length + "车.doc", "application/msword;charset=utf-8");
       });
 
       $("btnPrintAll").addEventListener("click", function () {
         var rows = filteredRecords();
         if (!rows.length) { toast("没有可打印的记录"); return; }
-        download(buildPrintHtml(rows), "低钼生铁检测记录_" + rows.length + "车.html", "text/html;charset=utf-8");
+        download(buildPrintDoc(rows), "含钼生铁检测记录_" + rows.length + "车.doc", "application/msword;charset=utf-8");
       });
 
       $("btnExpSumFiltered").addEventListener("click", function () {
         var rows = filteredRecords();
         if (!rows.length) { toast("没有可导出的记录"); return; }
-        download(buildSummaryXls(rows), "低钼生铁检测汇总_" + rows.length + "车_" + todayStr() + ".xls", "application/vnd.ms-excel;charset=utf-8");
+        download(buildSummaryXls(rows), "含钼生铁检测汇总_" + rows.length + "车_" + todayStr() + ".xls", "application/vnd.ms-excel;charset=utf-8");
       });
 
       $("btnExpPrint").addEventListener("click", function () {
         if (!records.length) { toast("还没有记录"); return; }
-        download(buildPrintHtml(records), "低钼生铁检测记录_全部" + records.length + "车.html", "text/html;charset=utf-8");
+        download(buildPrintDoc(records), "含钼生铁检测记录_全部" + records.length + "车.doc", "application/msword;charset=utf-8");
       });
 
       $("btnExpSummary").addEventListener("click", function () {
         if (!records.length) { toast("还没有记录"); return; }
-        download(buildSummaryXls(records), "低钼生铁检测汇总_" + todayStr() + ".xls", "application/vnd.ms-excel;charset=utf-8");
+        download(buildSummaryXls(records), "含钼生铁检测汇总_" + todayStr() + ".xls", "application/vnd.ms-excel;charset=utf-8");
       });
 
       $("btnExpDetail").addEventListener("click", function () {
         if (!records.length) { toast("还没有记录"); return; }
-        download(buildDetailXls(records), "低钼生铁样本明细_" + todayStr() + ".xls", "application/vnd.ms-excel;charset=utf-8");
+        download(buildDetailXls(records), "含钼生铁样本明细_" + todayStr() + ".xls", "application/vnd.ms-excel;charset=utf-8");
       });
 
       $("btnExpBackup").addEventListener("click", function () {
         var payload = JSON.stringify({ v: 1, exportedAt: nowStr(), settings: settings, records: records }, null, 2);
         var who = (settings.tester || "").replace(/[\\/:*?"<>|\s]/g, "");
-        download(payload, "低钼生铁数据包_" + (who || "未署名") + "_" + todayStr() + ".json", "application/json;charset=utf-8");
+        download(payload, "含钼生铁数据包_" + (who || "未署名") + "_" + todayStr() + ".json", "application/json;charset=utf-8");
       });
 
       $("btnImpBackup").addEventListener("click", function () { $("fileImport").click(); });
@@ -1798,6 +1876,16 @@
         $("authMask").classList.add("is-off");
         renderWho();
         toast("离线模式：数据只存本机，登录后自动补传");
+      });
+
+      var sb = $("staffBox");
+      if (sb) sb.addEventListener("click", function (ev) {
+        var t = ev.target;
+        if (!t || !t.getAttribute) return;
+        var ap = t.getAttribute("data-approve");
+        if (ap) { approveStaff(ap, t.getAttribute("data-name")); return; }
+        var rs = t.getAttribute("data-reset");
+        if (rs) { resetStaffPwd(rs); return; }
       });
 
       $("fileImport").addEventListener("change", function (ev) {
@@ -1872,6 +1960,7 @@
         settings.sampler = $("sSampler").value.trim();
         settings.tester = $("sTester").value.trim();
         settings.buyer = $("sBuyer").value.trim();
+        settings.ctrlNo = $("sCtrlNo").value.trim();
         var pwd = $("sPwd").value.trim();
         if (pwd) settings.pwd = pwd;
         if (!settings.pwd) settings.pwd = DEFAULT_SET.pwd;
@@ -1892,11 +1981,70 @@
       });
     }
 
+    /* ================= 人员管理 ================= */
+    function renderStaff() {
+      var card = $("staffCard");
+      if (!card) return;
+      var isAdmin = cloud.on && cloud.profile && cloud.profile.role === "admin";
+      if (!isAdmin) { card.style.display = "none"; return; }
+      card.style.display = "";
+      var box = $("staffBox");
+      if (!box) return;
+      box.innerHTML = "<p class='note'>正在读取人员名单…</p>";
+      api("/rest/v1/users?select=id,email,name,role,approved,created_at&order=created_at.desc")
+        .then(function (list) {
+          list = Array.isArray(list) ? list : [];
+          if (!list.length) { box.innerHTML = "<p class='note'>还没有人员记录。</p>"; return; }
+          var h = "<table class='staff-tb'><tr><th>姓名</th><th>邮箱</th><th>角色</th><th>状态</th><th>操作</th></tr>";
+          for (var i = 0; i < list.length; i++) {
+            var u = list[i] || {};
+            var adminRole = u.role === "admin";
+            var ok = u.approved !== false;
+            h += "<tr>";
+            h += "<td><b>" + esc(u.name || "—") + "</b></td>";
+            h += "<td class='em'>" + esc(u.email || "") + "</td>";
+            h += "<td><span class='tag" + (adminRole ? " admin" : "") + "'>" + (adminRole ? "管理员" : "检测员") + "</span></td>";
+            h += "<td><span class='tag " + (ok ? "ok" : "wait") + "'>" + (ok ? "已启用" : "待审批") + "</span></td>";
+            h += "<td>";
+            if (!ok) h += "<button class='mini ok' type='button' data-approve='" + esc(u.id) + "' data-name='" + esc(u.name || "") + "'>通过</button>";
+            h += "<button class='mini' type='button' data-reset='" + esc(u.email || "") + "'>重置密码</button>";
+            h += "</td></tr>";
+          }
+          h += "</table>";
+          box.innerHTML = h;
+        })
+        .catch(function (e) {
+          box.innerHTML = "<p class='msg bad'>读取失败：" + esc(friendlyErr(e)) + "</p>";
+        });
+    }
+
+    function approveStaff(id, name) {
+      if (!id) return;
+      if (!confirm("通过「" + (name || "该用户") + "」的使用申请？")) return;
+      api("/rest/v1/rpc/approve_user", { method: "POST", body: { p_user_id: id } })
+        .then(function () { toast("已通过"); renderStaff(); })
+        .catch(function (e) { toast("操作失败：" + friendlyErr(e)); });
+    }
+
+    function resetStaffPwd(email) {
+      if (!email) { toast("这个账号没有邮箱"); return; }
+      if (!confirm("往 " + email + " 发一封重置密码的邮件？")) return;
+      fetch(CLOUD_BASE + "/auth/v1/recover", {
+        method: "POST",
+        headers: { "apikey": CLOUD_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email })
+      }).then(function (r) {
+        if (r.ok) toast("重置邮件已发往 " + email);
+        else toast("发送失败，请稍后再试");
+      }).catch(function () { toast("网络不通，发送失败"); });
+    }
+
     function fillSettings() {
       $("sLimit").value = settings.limit || "";
       $("sSampler").value = settings.sampler || "";
       $("sTester").value = settings.tester || "";
       $("sBuyer").value = settings.buyer || "";
+      $("sCtrlNo").value = settings.ctrlNo || "";
       $("sPwd").value = settings.pwd || "";
     }
 
@@ -1924,7 +2072,6 @@
       window.addEventListener("orientationchange", function () { setTimeout(syncTopbarH, 120); });
       refreshStat();
       renderLedger();
-      $("btnAddSample").addEventListener("dblclick", function () { });
       renderWho();
       bootCloud();
     }
