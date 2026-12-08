@@ -492,7 +492,6 @@
         <input type="date" id="fTo" aria-label="截止日期">
         <button class="btn btn-sm" type="button" id="btnClearFilter">重置</button>
         <span class="spacer"></span>
-        <button class="btn btn-sm" type="button" id="btnImportPkg" title="导入其他手机导出的数据包，可一次选多个文件">导入数据包</button>
         <button class="btn btn-sm" type="button" id="btnPrintSel" title="只导出已勾选的车次，Word 格式">导出勾选</button>
         <button class="btn btn-sm" type="button" id="btnPrintAll" title="按当前筛选条件导出，一车一页，Word 格式">导出筛选</button>
         <button class="btn btn-sm" type="button" id="btnExpSumFiltered" title="按当前筛选条件导出汇总 Excel">导出汇总</button>
@@ -534,10 +533,10 @@
           <button class="btn" type="button" id="btnExpDetail">导出样本明细（Excel）</button>
         </div>
         <div class="sep"></div>
-        <p class="note is-ok" id="pkgNote"><b>多人填报怎么汇总</b><br>每台手机各填各的，填完点「导出数据包」把 JSON 文件发给文书；文书在自己电脑上打开本页面，进「检测台账」点「导入数据包」，一次可以选多个文件，所有人的记录就合并到同一张台账里了。合并后可以按检测人员、按日期筛选，再单页导出或汇总导出。同一个文件重复导入不会重复计数，导出前也可以先备份一份。</p>
+        <p class="note is-ok" id="pkgNote"><b>不用再导来导去了</b><br>每填一车，提交的瞬间就自动存进云端，不需要再导出文件发微信。管理员用自己账号登录，打开「检测台账」看到的就是全部人的记录，按人员、按日期筛完直接导出打印就行。下面两个按钮只在换手机、换浏览器时用来搬家，日常用不上。</p>
         <div class="actions">
-          <button class="btn btn-primary" type="button" id="btnExpBackup">导出数据包（发给文书）</button>
-          <button class="btn" type="button" id="btnImpBackup">导入数据包</button>
+          <button class="btn" type="button" id="btnExpBackup">备份数据（换手机用）</button>
+          <button class="btn" type="button" id="btnImpBackup">恢复备份</button>
           <input type="file" id="fileImport" accept=".json,application/json" multiple hidden>
           <span class="spacer"></span>
           <button class="btn btn-danger" type="button" id="btnWipe">清空全部记录</button>
@@ -548,8 +547,15 @@
     <div class="card" id="staffCard" style="display:none">
       <div class="card-hd"><h2>人员管理</h2><span class="hint">仅管理员可见</span></div>
       <div class="card-bd">
+        <div id="pwdSetup" style="display:none;margin-top:10px;padding:10px 12px;background:#fff8ec;border:1px solid #f0dcb8;border-radius:9px;font-size:13px;color:#8a5000;line-height:1.6">
+          重置密码功能还没开通。点下面「复制开通语句」，到 Supabase 的 SQL Editor 里粘贴、Run 一次，以后就不用再管了。
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm" type="button" id="btnCopyPwdSql">复制开通语句</button>
+            <button class="btn btn-sm" type="button" id="btnOpenSb">打开 Supabase</button>
+          </div>
+        </div>
         <div id="staffBox"></div>
-        <p class="note" style="margin-top:10px">新员工账号在「异常信息填报系统」里注册并由管理员审批，本系统直接沿用同一套账号。初始密码由管理员设定，员工登录后可在那边自行修改。忘记密码时点「重置密码」，系统会往该邮箱发一封重置邮件。</p>
+        <p class="note" style="margin-top:10px">新员工账号在「异常信息填报系统」里注册并由管理员审批，本系统直接沿用同一套账号。点「重置密码」会把他的密码直接改成 <b>123456</b>，改完告诉他一声，让他登录后自己改掉。</p>
       </div>
     </div>
 
@@ -559,8 +565,9 @@
         <p style="margin:0 0 10px"><b style="color:var(--ink)">1. 打开与登录</b><br>手机浏览器打开上面那个网址，建议点菜单里的「添加到主屏幕」，以后像 App 一样点开。账号由管理员统一分配，第一次登录用管理员给的初始密码，登录后在「设置 → 修改密码」里改成自己的。</p>
         <p style="margin:0 0 10px"><b style="color:var(--ink)">2. 现场录入</b><br>先填车号、供货单位、抽号编号，再按九宫格顺序逐点录入样品值。默认 27 个格子，按规程每车至少 27 个；点多了一个样，点「+ 增加 1 个」加一格，加错了点格子右上角的「×」删掉，删到 27 个就删不动了。</p>
         <p style="margin:0 0 10px"><b style="color:var(--ink)">3. 判定标准</b><br>在「设置」里填「钼含量控制下限」。平均值低于下限的，台账和打印页上自动判为「不合格」并标红；留空只算平均值、不做判定。下限以后调整，直接改这个数就行，历史记录按当时的值判定。</p>
-        <p style="margin:0 0 10px"><b style="color:var(--ink)">4. 导出台账</b><br>台账里勾选车次点「导出勾选」，或者按筛选条件点「导出筛选」，导出的是 Word 文件，一车一页 A4、带三方签字栏。编号按 <b>HMST-年月日-序号</b> 自动生成，同一天第一车是 001、第二车 002，第二天从 001 重新开始。内控编号在「设置」里填，填一次以后每张表都带上，留空就印一道横线手填。</p>
-        <p style="margin:0"><b style="color:var(--ink)">5. 人员与密码</b><br>管理员在「设置 → 人员管理」里能看到全部人员名单，新注册的账号显示「待审批」，点「通过」才能用；有人忘记密码，点他那行的「重置密码」，系统往他邮箱发一封重置邮件。普通检测员看不到这个区块。</p>
+        <p style="margin:0 0 10px"><b style="color:var(--ink)">4. 管理员看全量、导出打印</b><br>管理员用自己账号登录，「检测台账」里直接就是所有人的记录，按检测人员、按日期、按车号筛完，点「导出筛选」或「导出勾选」出 Word，一车一页 A4、带三方签字栏。在办公电脑上登录导出，文件直接落在电脑里，不用再让谁发微信传过来。<br>编号按 <b>HMST-年月日-序号</b> 自动生成，同一天第一车是 001、第二车 002，第二天从 001 重新开始。内控编号在「设置」里填，填一次以后每张表都带上，留空就印一道横线手填。</p>
+        <p style="margin:0 0 10px"><b style="color:var(--ink)">5. 人员与密码</b><br>管理员在「设置 → 人员管理」里能看到全部人员名单，新注册的账号显示「待审批」，点「通过」才能用。谁忘了密码，点他那行的「重置密码」，密码立刻变成 <b>123456</b>，你告诉他一声，让他登录后自己改。普通检测员看不到这个区块。</p>
+        <p style="margin:0"><b style="color:var(--ink)">6. 不用再传数据包</b><br>每填一车，提交那一刻就存进云端了，不用再导出文件发微信、也不用谁来导入合并。检测员各填各的，管理员登录就看见全部；断网时先存手机，联网自动补传。「备份数据 / 恢复备份」只在换手机、换浏览器时用。</p>
       </div>
     </div>
   </section>
@@ -871,12 +878,10 @@
       $("authMask").classList.add("is-off");
       renderWho();
       renderStaff();
-      var bi = $("btnImportPkg");
-      if (bi) bi.style.display = "none";
       var pn = $("pkgNote");
       if (pn) {
-        pn.innerHTML = "<b style='color:var(--ink)'>已连接云端</b><br>每次提交都会自动上传到云端，管理员（文书）在自己手机上或能上网的电脑上打开本页，就能看到所有人的检测记录，按人、按日期筛选后直接单页导出或汇总导出。本机仍保留一份副本，断网也能继续填，联网后自动补传。" +
-          "<br>下方「导出数据包」只在换手机、换浏览器时用来搬数据，日常不需要。";
+        pn.innerHTML = "<b style='color:var(--ink)'>已连接云端</b><br>每填一车，提交瞬间就存进云端。管理员用自己账号登录，打开「检测台账」看到的就是全部人的记录，按人员、按日期筛完直接导出打印，不用再导出文件发微信。本机仍留一份副本，断网也能填，联网后自动补传。" +
+          "<br>下方「备份数据」只在换手机、换浏览器时用来搬家，日常用不上。";
       }
       setSync("warn", "同步中…");
       syncFromCloud().then(function () {
@@ -1712,9 +1717,9 @@
         }
 
         body += "<table class='sign'><tr>";
-        body += "<td style='width:33%'><div class='ln'></div><div class='lb'>\u68c0\u6d4b\u4eba\u5458\uff08\u7b7e\u5b57\uff09</div></td>";
         body += "<td style='width:33%'><div class='ln'></div><div class='lb'>\u53d6\u6837\u4eba\u5458\uff08\u7b7e\u5b57\uff09</div></td>";
-        body += "<td style='width:34%'><div class='ln'></div><div class='lb'>\u7126\u5316\u5904\u4fdd\u9a8c\u4eba\u5458\uff08\u7b7e\u5b57\uff09</div></td>";
+        body += "<td style='width:33%'><div class='ln'></div><div class='lb'>\u68c0\u6d4b\u4eba\u5458\uff08\u7b7e\u5b57\uff09</div></td>";
+        body += "<td style='width:34%'><div class='ln'></div><div class='lb'>\u4f9b\u5e94\u5904\uff08\u7b7e\u5b57\uff09</div></td>";
         body += "</tr></table>";
         body += "</div>";
       }
@@ -1859,11 +1864,10 @@
       $("btnExpBackup").addEventListener("click", function () {
         var payload = JSON.stringify({ v: 1, exportedAt: nowStr(), settings: settings, records: records }, null, 2);
         var who = (settings.tester || "").replace(/[\\/:*?"<>|\s]/g, "");
-        download(payload, "含钼生铁数据包_" + (who || "未署名") + "_" + todayStr() + ".json", "application/json;charset=utf-8");
+        download(payload, "含钼生铁备份_" + (who || "未署名") + "_" + todayStr() + ".json", "application/json;charset=utf-8");
       });
 
       $("btnImpBackup").addEventListener("click", function () { $("fileImport").click(); });
-      $("btnImportPkg").addEventListener("click", function () { $("fileImport").click(); });
       $("fWho").addEventListener("change", renderLedger);
       $("btnLogin").addEventListener("click", doLogin);
       $("aPwd").addEventListener("keydown", function (e) { if (e.key === "Enter") doLogin(); });
@@ -1878,6 +1882,13 @@
         toast("离线模式：数据只存本机，登录后自动补传");
       });
 
+      var bc = $("btnCopyPwdSql");
+      if (bc) bc.addEventListener("click", copyPwdSql);
+      var bo = $("btnOpenSb");
+      if (bo) bo.addEventListener("click", function () {
+        window.open("https://supabase.com/dashboard/project/gniwmbfpntgqguubxwwj/sql/new", "_blank", "noopener");
+      });
+
       var sb = $("staffBox");
       if (sb) sb.addEventListener("click", function (ev) {
         var t = ev.target;
@@ -1885,7 +1896,7 @@
         var ap = t.getAttribute("data-approve");
         if (ap) { approveStaff(ap, t.getAttribute("data-name")); return; }
         var rs = t.getAttribute("data-reset");
-        if (rs) { resetStaffPwd(rs); return; }
+        if (rs) { resetStaffPwd(rs, t.getAttribute("data-rname")); return; }
       });
 
       $("fileImport").addEventListener("change", function (ev) {
@@ -1990,6 +2001,7 @@
       card.style.display = "";
       var box = $("staffBox");
       if (!box) return;
+      probePwdFn();
       box.innerHTML = "<p class='note'>正在读取人员名单…</p>";
       api("/rest/v1/users?select=id,email,name,role,approved,created_at&order=created_at.desc")
         .then(function (list) {
@@ -2007,7 +2019,7 @@
             h += "<td><span class='tag " + (ok ? "ok" : "wait") + "'>" + (ok ? "已启用" : "待审批") + "</span></td>";
             h += "<td>";
             if (!ok) h += "<button class='mini ok' type='button' data-approve='" + esc(u.id) + "' data-name='" + esc(u.name || "") + "'>通过</button>";
-            h += "<button class='mini' type='button' data-reset='" + esc(u.email || "") + "'>重置密码</button>";
+            h += "<button class='mini' type='button' data-reset='" + esc(u.id) + "' data-rname='" + esc(u.name || "") + "'>重置密码</button>";
             h += "</td></tr>";
           }
           h += "</table>";
@@ -2026,17 +2038,74 @@
         .catch(function (e) { toast("操作失败：" + friendlyErr(e)); });
     }
 
-    function resetStaffPwd(email) {
-      if (!email) { toast("这个账号没有邮箱"); return; }
-      if (!confirm("往 " + email + " 发一封重置密码的邮件？")) return;
-      fetch(CLOUD_BASE + "/auth/v1/recover", {
+    var PWD_SQL = [
+      "create or replace function lmo_reset_pwd(p_uid uuid, p_pwd text default '123456')",
+      "returns boolean language plpgsql security definer set search_path = public, extensions",
+      "as $$",
+      "begin",
+      "  if not exists (select 1 from users where id = auth.uid() and role = 'admin' and approved = true) then",
+      "    return false;",
+      "  end if;",
+      "  update auth.users set encrypted_password = extensions.crypt(p_pwd, extensions.gen_salt('bf')) where id = p_uid;",
+      "  return found;",
+      "end; $$;",
+      "grant execute on function lmo_reset_pwd(uuid, text) to authenticated;"
+    ].join("\n");
+
+    function probePwdFn() {
+      var box = $("pwdSetup");
+      if (!box) return;
+      api("/rest/v1/rpc/lmo_reset_pwd", {
         method: "POST",
-        headers: { "apikey": CLOUD_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email })
-      }).then(function (r) {
-        if (r.ok) toast("重置邮件已发往 " + email);
-        else toast("发送失败，请稍后再试");
-      }).catch(function () { toast("网络不通，发送失败"); });
+        body: { p_uid: "00000000-0000-0000-0000-000000000000", p_pwd: "123456" }
+      }).then(function () {
+        box.style.display = "none";
+      }).catch(function () {
+        box.style.display = "";
+      });
+    }
+
+    function copyPwdSql() {
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = PWD_SQL;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        toast(ok ? "已复制，去 Supabase 粘贴" : "复制失败，请手动长按选择");
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(PWD_SQL).then(function () {
+          toast("已复制，去 Supabase 粘贴");
+        }).catch(fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    function resetStaffPwd(id, name) {
+      if (!id) return;
+      if (!confirm("把「" + (name || "该用户") + "」的密码重置成 123456？")) return;
+      api("/rest/v1/rpc/lmo_reset_pwd", { method: "POST", body: { p_uid: id, p_pwd: "123456" } })
+        .then(function (ok) {
+          if (ok === true) toast("已重置成 123456，告诉他登录后自己改");
+          else if (ok === false) toast("没有管理员权限，重置失败");
+          else toast("已重置成 123456");
+        })
+        .catch(function (e) {
+          var m = String((e && e.message) || "");
+          if (/PGRST202|not find|Could not find|does not exist/i.test(m)) {
+            var box = $("pwdSetup");
+            if (box) box.style.display = "";
+            toast("还没开通重置功能，先点上面的「复制开通语句」");
+          } else {
+            toast("重置失败：" + friendlyErr(e));
+          }
+        });
     }
 
     function fillSettings() {
