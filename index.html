@@ -492,8 +492,8 @@
         <input type="date" id="fTo" aria-label="截止日期">
         <button class="btn btn-sm" type="button" id="btnClearFilter">重置</button>
         <span class="spacer"></span>
-        <button class="btn btn-sm" type="button" id="btnPrintSel" title="只导出已勾选的车次，Word 格式">导出勾选</button>
-        <button class="btn btn-sm" type="button" id="btnPrintAll" title="按当前筛选条件导出，一车一页，Word 格式">导出筛选</button>
+        <button class="btn btn-sm" type="button" id="btnPrintSel" title="只导出已勾选的车次，Excel 格式">导出勾选</button>
+        <button class="btn btn-sm" type="button" id="btnPrintAll" title="按当前筛选条件导出，一车一页，Excel 格式">导出筛选</button>
         <button class="btn btn-sm" type="button" id="btnExpSumFiltered" title="按当前筛选条件导出汇总 Excel">导出汇总</button>
       </div>
       <div class="ledger-sum" id="ledgerSum"></div>
@@ -526,9 +526,9 @@
     <div class="card">
       <div class="card-hd"><h2>导出与打印</h2></div>
       <div class="card-bd">
-        <p class="note">导出的是 Word 文件（.doc），用微信文件传输助手或 U 盘拷到办公电脑，双击用 Word 打开，直接 Ctrl+P 就是 A4 一车一页，带三方签字栏，不用再调版式。</p>
+        <p class="note">导出的是 Excel 文件（.xls），一车一个工作表、一车一页 A4，表格线固定不会错位。在电脑上双击用 WPS 或 Excel 打开，直接 Ctrl+P 打印就行；打印前确认纸张是 A4、缩放选「无缩放」。</p>
         <div class="actions" style="margin-bottom:12px">
-          <button class="btn" type="button" id="btnExpPrint">导出台账（Word，A4）</button>
+          <button class="btn" type="button" id="btnExpPrint">导出台账（Excel，A4）</button>
           <button class="btn" type="button" id="btnExpSummary">导出汇总表（Excel）</button>
           <button class="btn" type="button" id="btnExpDetail">导出样本明细（Excel）</button>
         </div>
@@ -565,7 +565,7 @@
         <p style="margin:0 0 10px"><b style="color:var(--ink)">1. 打开与登录</b><br>手机浏览器打开上面那个网址，建议点菜单里的「添加到主屏幕」，以后像 App 一样点开。账号由管理员统一分配，第一次登录用管理员给的初始密码，登录后在「设置 → 修改密码」里改成自己的。</p>
         <p style="margin:0 0 10px"><b style="color:var(--ink)">2. 现场录入</b><br>先填车号、供货单位、抽号编号，再按九宫格顺序逐点录入样品值。默认 27 个格子，按规程每车至少 27 个；点多了一个样，点「+ 增加 1 个」加一格，加错了点格子右上角的「×」删掉，删到 27 个就删不动了。</p>
         <p style="margin:0 0 10px"><b style="color:var(--ink)">3. 判定标准</b><br>在「设置」里填「钼含量控制下限」。平均值低于下限的，台账和打印页上自动判为「不合格」并标红；留空只算平均值、不做判定。下限以后调整，直接改这个数就行，历史记录按当时的值判定。</p>
-        <p style="margin:0 0 10px"><b style="color:var(--ink)">4. 管理员看全量、导出打印</b><br>管理员用自己账号登录，「检测台账」里直接就是所有人的记录，按检测人员、按日期、按车号筛完，点「导出筛选」或「导出勾选」出 Word，一车一页 A4、带三方签字栏。在办公电脑上登录导出，文件直接落在电脑里，不用再让谁发微信传过来。<br>编号按 <b>HMST-年月日-序号</b> 自动生成，同一天第一车是 001、第二车 002，第二天从 001 重新开始。内控编号在「设置」里填，填一次以后每张表都带上，留空就印一道横线手填。</p>
+        <p style="margin:0 0 10px"><b style="color:var(--ink)">4. 管理员看全量、导出打印</b><br>管理员用自己账号登录，「检测台账」里直接就是所有人的记录，按检测人员、按日期、按车号筛完，点「导出筛选」或「导出勾选」出 Excel，一车一个工作表、一车一页 A4、带三方签字栏。在办公电脑上登录导出，文件直接落在电脑里，不用再让谁发微信传过来。<br>编号按 <b>HMST-年月日-序号</b> 自动生成，同一天第一车是 001、第二车 002，第二天从 001 重新开始。内控编号在「设置」里填，填一次以后每张表都带上，留空就印一道横线手填。</p>
         <p style="margin:0 0 10px"><b style="color:var(--ink)">5. 人员与密码</b><br>管理员在「设置 → 人员管理」里能看到全部人员名单，新注册的账号显示「待审批」，点「通过」才能用。谁忘了密码，点他那行的「重置密码」，密码立刻变成 <b>123456</b>，你告诉他一声，让他登录后自己改。普通检测员看不到这个区块。</p>
         <p style="margin:0"><b style="color:var(--ink)">6. 不用再传数据包</b><br>每填一车，提交那一刻就存进云端了，不用再导出文件发微信、也不用谁来导入合并。检测员各填各的，管理员登录就看见全部；断网时先存手机，联网自动补传。「备份数据 / 恢复备份」只在换手机、换浏览器时用。</p>
       </div>
@@ -1607,7 +1607,7 @@
       return map;
     }
 
-    function buildPrintDoc(input) {
+    function buildPrintXls(input) {
       var lim = limitNum();
       var ctrl = String(settings.ctrlNo || "").trim();
       var rows = input.slice().sort(function (a, b) {
@@ -1618,74 +1618,83 @@
       });
       var seqMap = daySeqMap(records);
       var COLS_N = 9;
+      var W = 78;
+      var TOTAL = COLS_N * W;
 
-      function hms(s) {
-        s = String(s || "");
-        return s.length >= 19 ? s.slice(11) : s;
+      function hms(x) {
+        x = String(x || "");
+        return x.length >= 19 ? x.slice(11) : x;
       }
-      function kv(k1, v1, k2, v2) {
-        return "<tr><td class='k' style='width:15%'>" + k1 + "</td><td style='width:35%'>" + esc(v1 || "") +
-          "</td><td class='k' style='width:15%'>" + k2 + "</td><td style='width:35%'>" + esc(v2 || "") + "</td></tr>";
+      function T(cls, span, inner, extra) {
+        var w = W * span;
+        return "<td" + (cls ? " class='" + cls + "'" : "") + " colspan='" + span + "'" +
+          " width='" + w + "' style='width:" + w + "px" + (extra ? ";" + extra : "") + "'>" + inner + "</td>";
       }
 
       var css = [
-        "@page Section1{size:210mm 297mm;margin:14mm 12mm 14mm 12mm;mso-page-orientation:portrait;}",
-        "div.Section1{page:Section1}",
-        "body{font-family:SimSun,'\u5b8b\u4f53',serif;font-size:10.5pt;color:#000;margin:0;}",
-        "table{border-collapse:collapse;width:100%;table-layout:fixed;mso-table-lspace:0pt;mso-table-rspace:0pt;}",
-        "td,th{border:1pt solid #000;padding:2.2mm 1.4mm;font-size:9.5pt;vertical-align:middle;word-break:break-all;}",
-        ".hd{text-align:center;padding-bottom:2mm;}",
-        ".hd .org{font-size:11pt;letter-spacing:.3em;}",
-        ".hd h1{font-size:16pt;font-family:SimHei,'\u9ed1\u4f53',sans-serif;font-weight:normal;letter-spacing:.1em;margin:1.5mm 0 2mm;}",
-        ".no{width:100%;font-size:8.5pt;border:0;}",
-        ".no td{border:0;padding:0;}",
-        ".kv td.k{background:#f2f2f2;text-align:center;}",
-        ".smp{margin-top:3mm;}",
-        ".smp td{text-align:center;padding:1.6mm 0.6mm;line-height:1.25;}",
-        ".smp td .n{display:block;font-size:7.5pt;color:#555;}",
-        ".smp td .v{display:block;font-size:9.5pt;}",
-        ".res{margin-top:3mm;}",
-        ".res td.k{background:#f2f2f2;text-align:center;}",
-        ".res .big{font-size:13pt;font-weight:bold;}",
-        ".bad{color:#b00;font-weight:bold;}",
-        ".sign{margin-top:12mm;border:0;}",
-        ".sign td{border:0;padding:0 5mm;}",
-        ".sign .ln{height:14mm;border-bottom:1pt solid #000;}",
-        ".sign .lb{text-align:center;font-size:9.5pt;padding-top:2mm;}"
+        "table{border-collapse:collapse;mso-table-layout-alt:fixed;mso-table-lspace:0pt;mso-table-rspace:0pt}",
+        "td{font-family:SimSun;font-size:10pt;vertical-align:middle;white-space:normal;word-break:break-all}",
+        ".t td{border:0.5pt solid #000000;padding:2px 3px;height:30px}",
+        ".t td.k{background:#F2F2F2;text-align:center}",
+        ".t td.smp{border:0.5pt solid #000000;text-align:center;vertical-align:top;padding:3px 1px 2px 1px;height:44px}",
+        ".t td.big{font-size:12pt;font-weight:bold;text-align:center}",
+        ".t td.bad{color:#C00000;font-weight:bold;text-align:center}",
+        ".t td.sig{border:0.5pt solid #000000;height:66px;vertical-align:bottom;text-align:center;padding-bottom:3px}",
+        ".t td.tt1{border:none;mso-border-alt:none;text-align:center;font-size:11pt;letter-spacing:3px;height:24px}",
+        ".t td.tt2{border:none;mso-border-alt:none;text-align:center;font-size:16pt;font-family:SimHei;height:34px}",
+        ".t td.tn{border:none;mso-border-alt:none;font-size:9pt;padding:1px 0 3px 0}",
+        ".sn{font-size:7.5pt;color:#666666}",
+        ".sv{font-size:9.5pt}"
       ].join("");
 
       var body = "";
-      for (var i = 0; i < rows.length; i++) {
-        var r = rows[i];
+      var sheetXml = "";
+
+      for (var i2 = 0; i2 < rows.length; i2++) {
+        var r = rows[i2];
         var bad = isFinite(lim) && r.avg < lim;
-        var seq = seqMap[r.id] || (i + 1);
+        var seq = seqMap[r.id] || (i2 + 1);
         var dstr = String(r.date || "").replace(/-/g, "");
         var no = "HMST-" + dstr + "-" + ("00" + seq).slice(-3);
         var t1 = hms(r.firstInputAt || r.submittedAt);
         var t2 = hms(r.submittedAt);
         var period = (t1 && t2 && t1 !== t2) ? (t1 + " \u81f3 " + t2) : (t2 || t1 || "\u2014");
 
-        if (i > 0) body += "<br clear=all style='mso-special-character:line-break;page-break-before:always'>";
-        body += "<div>";
-        body += "<div class='hd'><div class='org'>\u6c99\u94a2\u6c38\u5174\u7279\u94a2</div>";
-        body += "<h1>\u542b\u94bc\u751f\u94c1\u68c0\u6d4b\u8bb0\u5f55\u8868</h1></div>";
+        sheetXml += "<x:ExcelWorksheet><x:Name>" + no + "</x:Name><x:WorksheetOptions>" +
+          "<x:PageSetup><x:Layout x:Orientation='Portrait'/>" +
+          "<x:PageMargins x:Bottom='0.5' x:Left='0.4' x:Right='0.4' x:Top='0.5'/>" +
+          "<x:Print><x:ValidPrinterInfo/><x:PaperSizeIndex>9</x:PaperSizeIndex>" +
+          "<x:HorizontalResolution>600</x:HorizontalResolution><x:VerticalResolution>600</x:VerticalResolution>" +
+          "<x:Scale>100</x:Scale><x:FitWidth>1</x:FitWidth><x:FitHeight>1</x:FitHeight></x:Print>" +
+          "</x:PageSetup>" + (i2 === 0 ? "<x:Selected/>" : "") + "</x:WorksheetOptions></x:ExcelWorksheet>";
 
-        body += "<table class='no'><tr>";
-        body += "<td style='text-align:left;width:40%'>\u7f16\u53f7\uff1a" + no + "</td>";
-        body += "<td style='text-align:center;width:34%'>\u5185\u63a7\u7f16\u53f7\uff1a" +
-          (ctrl ? "<b>" + esc(ctrl) + "</b>" : "<span style='display:inline-block;min-width:24mm;border-bottom:1pt solid #000'>&nbsp;</span>") + "</td>";
-        body += "<td style='text-align:right;width:26%'>\u6837\u54c1 " + r.samples.length + " \u4e2a</td>";
-        body += "</tr></table>";
+        body += "<table class='t' cellspacing='0' cellpadding='0' width='" + TOTAL + "' style='width:" + TOTAL + "px'>";
 
-        body += "<table class='kv' style='margin-top:2mm'>";
-        body += kv("\u8f66\u53f7", r.carNo, "\u68c0\u6d4b\u65e5\u671f", r.date);
-        body += kv("\u4f9b\u8d27\u5355\u4f4d", r.supplier, "\u62bd\u53f7\u7f16\u53f7", r.drawNo);
-        body += kv("\u51c0\u91cd\uff08\u5428\uff09", r.weight, "\u6837\u54c1\u6570\u91cf", r.samples.length + " \u4e2a");
-        body += "<tr><td class='k'>\u68c0\u6d4b\u4f9d\u636e</td><td colspan='3'>YB/T 6191.1\u300a\u5e9f\u94a2\u94c1\u5206\u6790\u65b9\u6cd5\u300b\uff1b\u624b\u6301\u5f0f\u80fd\u91cf\u8272\u6563X\u5c04\u7ebf\u8367\u5149\u5149\u8c31\u6cd5\u534a\u5b9a\u91cf\u6cd5\uff08X\u5c04\u7ebf\u7ba1\u529f\u7387\u22652W\uff0c\u5206\u8fa8\u7387\u2264180eV\uff09</td></tr>";
-        body += kv("\u68c0\u6d4b\u65f6\u6bb5", period, "\u7559\u75d5", r.photo ? "\u5df2\u4e0a\u4f20\u65e0\u4eba\u8ba1\u91cf\u7cfb\u7edf" : "\u672a\u4e0a\u4f20");
-        body += "</table>";
+        body += "<tr>" + T("tt1", 9, "\u6c99\u94a2\u6c38\u5174\u7279\u94a2") + "</tr>";
+        body += "<tr>" + T("tt2", 9, "\u542b\u94bc\u751f\u94c1\u68c0\u6d4b\u8bb0\u5f55\u8868") + "</tr>";
+        body += "<tr>" +
+          T("tn", 3, "\u7f16\u53f7\uff1a" + no, "text-align:left") +
+          T("tn", 3, "\u5185\u63a7\u7f16\u53f7\uff1a" + (ctrl || "\u3000\u3000\u3000\u3000\u3000\u3000"), "text-align:center") +
+          T("tn", 3, "\u6837\u54c1 " + r.samples.length + " \u4e2a", "text-align:right") +
+          "</tr>";
 
-        body += "<table class='smp'>";
+        body += "<tr>" +
+          T("k", 2, "\u8f66\u53f7") + T("", 2, esc(r.carNo || "")) +
+          T("k", 2, "\u68c0\u6d4b\u65e5\u671f") + T("", 3, esc(r.date || "")) + "</tr>";
+        body += "<tr>" +
+          T("k", 2, "\u4f9b\u8d27\u5355\u4f4d") + T("", 2, esc(r.supplier || "")) +
+          T("k", 2, "\u62bd\u53f7\u7f16\u53f7") + T("", 3, esc(r.drawNo || "")) + "</tr>";
+        body += "<tr>" +
+          T("k", 2, "\u51c0\u91cd\uff08\u5428\uff09") + T("", 2, esc(r.weight || "")) +
+          T("k", 2, "\u6837\u54c1\u6570\u91cf") + T("", 3, r.samples.length + " \u4e2a") + "</tr>";
+        body += "<tr>" +
+          T("k", 2, "\u68c0\u6d4b\u4f9d\u636e") +
+          T("", 7, "YB/T 6191.1\u300a\u5e9f\u94a2\u94c1\u5206\u6790\u65b9\u6cd5\u300b\uff1b\u624b\u6301\u5f0f\u80fd\u91cf\u8272\u6563X\u5c04\u7ebf\u8367\u5149\u5149\u8c31\u6cd5\u534a\u5b9a\u91cf\u6cd5\uff08X\u5c04\u7ebf\u7ba1\u529f\u7387\u22652W\uff0c\u5206\u8fa8\u7387\u2264180eV\uff09", "font-size:9pt") +
+          "</tr>";
+        body += "<tr>" +
+          T("k", 2, "\u68c0\u6d4b\u65f6\u6bb5") + T("", 2, esc(period)) +
+          T("k", 2, "\u7559\u75d5") + T("", 3, r.photo ? "\u5df2\u4e0a\u4f20\u65e0\u4eba\u8ba1\u91cf\u7cfb\u7edf" : "\u672a\u4e0a\u4f20") + "</tr>";
+
         var vals = r.samples;
         var rowCount = Math.ceil(vals.length / COLS_N);
         for (var row = 0; row < rowCount; row++) {
@@ -1693,42 +1702,46 @@
           for (var c = 0; c < COLS_N; c++) {
             var vi = row * COLS_N + c;
             if (vi < vals.length) {
-              body += "<td><span class='n'>" + (vi + 1) + "</span><span class='v'>" + fixed3(vals[vi]) + "</span></td>";
+              body += T("smp", 1, "<span class='sn'>" + (vi + 1) + "</span>" +
+                "<br style='mso-data-placement:same-cell'>" +
+                "<span class='sv'>" + fixed3(vals[vi]) + "</span>");
             } else {
-              body += "<td>&nbsp;</td>";
+              body += T("smp", 1, "&nbsp;");
             }
           }
           body += "</tr>";
         }
-        body += "</table>";
 
-        body += "<table class='res'><tr>";
-        body += "<td class='k' style='width:22%'>\u5e73\u5747\u503c\uff08\u7ed3\u7b97\u503c\uff09</td><td class='big' style='width:18%'>" + fixed3(r.avg) + "</td>";
-        body += "<td class='k' style='width:13%'>\u6700\u4f4e\u503c</td><td style='width:13%'>" + fixed3(r.min) + "</td>";
-        body += "<td class='k' style='width:13%'>\u6700\u9ad8\u503c</td><td style='width:21%'>" + fixed3(r.max) + "</td>";
-        body += "</tr><tr>";
-        body += "<td class='k'>\u6ce2\u52a8\u8303\u56f4</td><td>" + fixed3(r.range) + "</td>";
-        body += "<td class='k'>\u5224\u5b9a</td><td colspan='3' class='" + (bad ? "bad" : "") + "'>" +
-          (isFinite(lim) ? (bad ? "\u4e0d\u5408\u683c" : "\u5408\u683c") : "\u2014") + "</td>";
-        body += "</tr></table>";
+        body += "<tr>" +
+          T("k", 2, "\u5e73\u5747\u503c\uff08\u7ed3\u7b97\u503c\uff09") + T("big", 2, fixed3(r.avg)) +
+          T("k", 1, "\u6700\u4f4e\u503c") + T("", 1, fixed3(r.min)) +
+          T("k", 1, "\u6700\u9ad8\u503c") + T("", 2, fixed3(r.max)) + "</tr>";
+        body += "<tr>" +
+          T("k", 2, "\u6ce2\u52a8\u8303\u56f4") + T("", 2, fixed3(r.range)) +
+          T("k", 1, "\u5224\u5b9a") +
+          T(bad ? "bad" : "", 4, isFinite(lim) ? (bad ? "\u4e0d\u5408\u683c" : "\u5408\u683c") : "\u2014") + "</tr>";
 
         if (r.remark) {
-          body += "<table class='kv' style='margin-top:3mm'><tr><td class='k' style='width:15%'>\u5907\u6ce8</td><td colspan='3'>" + esc(r.remark) + "</td></tr></table>";
+          body += "<tr>" + T("k", 2, "\u5907\u6ce8") + T("", 7, esc(r.remark)) + "</tr>";
         }
 
-        body += "<table class='sign'><tr>";
-        body += "<td style='width:33%'><div class='ln'></div><div class='lb'>\u53d6\u6837\u4eba\u5458\uff08\u7b7e\u5b57\uff09</div></td>";
-        body += "<td style='width:33%'><div class='ln'></div><div class='lb'>\u68c0\u6d4b\u4eba\u5458\uff08\u7b7e\u5b57\uff09</div></td>";
-        body += "<td style='width:34%'><div class='ln'></div><div class='lb'>\u4f9b\u5e94\u5904\uff08\u7b7e\u5b57\uff09</div></td>";
-        body += "</tr></table>";
-        body += "</div>";
+        body += "<tr>" +
+          T("sig", 3, "\u53d6\u6837\u4eba\u5458\uff08\u7b7e\u5b57\uff09") +
+          T("sig", 3, "\u68c0\u6d4b\u4eba\u5458\uff08\u7b7e\u5b57\uff09") +
+          T("sig", 3, "\u4f9b\u5e94\u5904\uff08\u7b7e\u5b57\uff09") + "</tr>";
+
+        body += "</table>";
       }
 
-      return "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>" +
-        "<head><meta charset='utf-8'><title>\u542b\u94bc\u751f\u94c1\u68c0\u6d4b\u8bb0\u5f55\u8868</title>" +
-        "<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->" +
+      return "<html xmlns:o='urn:schemas-microsoft-com:office:office' " +
+        "xmlns:x='urn:schemas-microsoft-com:office:excel' " +
+        "xmlns='http://www.w3.org/TR/REC-html40'>" +
+        "<head><meta http-equiv='Content-Type' content='text/html; charset=utf-8'>" +
+        "<title>\u542b\u94bc\u751f\u94c1\u68c0\u6d4b\u8bb0\u5f55\u8868</title>" +
+        "<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets>" + sheetXml +
+        "</x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->" +
         "<style>" + css + "</style></head>" +
-        "<body><div class=Section1>" + body + "</div></body></html>";
+        "<body>" + body + "</body></html>";
     }
 
     /* ================= 密码门 ================= */
@@ -1809,7 +1822,7 @@
         var rec = records.filter(function (x) { return x.id === id; })[0];
         if (!rec) return;
         if (act === "print") {
-          download(buildPrintDoc([rec]), "含钼生铁检测记录_" + rec.date + "_" + rec.carNo + ".doc", "application/msword;charset=utf-8");
+          download(buildPrintXls([rec]), "含钼生铁检测记录_" + rec.date + "_" + rec.carNo + ".xls", "application/vnd.ms-excel;charset=utf-8");
         } else if (act === "del") {
           askPassword("删除记录需要密码", function () {
             var wasSynced = !!rec.synced;
@@ -1831,13 +1844,13 @@
       $("btnPrintSel").addEventListener("click", function () {
         var picks = records.filter(function (r) { return selected[r.id]; });
         if (!picks.length) { toast("先勾选要打印的车次"); return; }
-        download(buildPrintDoc(picks), "含钼生铁检测记录_选中" + picks.length + "车.doc", "application/msword;charset=utf-8");
+        download(buildPrintXls(picks), "含钼生铁检测记录_选中" + picks.length + "车.xls", "application/vnd.ms-excel;charset=utf-8");
       });
 
       $("btnPrintAll").addEventListener("click", function () {
         var rows = filteredRecords();
         if (!rows.length) { toast("没有可打印的记录"); return; }
-        download(buildPrintDoc(rows), "含钼生铁检测记录_" + rows.length + "车.doc", "application/msword;charset=utf-8");
+        download(buildPrintXls(rows), "含钼生铁检测记录_" + rows.length + "车.xls", "application/vnd.ms-excel;charset=utf-8");
       });
 
       $("btnExpSumFiltered").addEventListener("click", function () {
@@ -1848,7 +1861,7 @@
 
       $("btnExpPrint").addEventListener("click", function () {
         if (!records.length) { toast("还没有记录"); return; }
-        download(buildPrintDoc(records), "含钼生铁检测记录_全部" + records.length + "车.doc", "application/msword;charset=utf-8");
+        download(buildPrintXls(records), "含钼生铁检测记录_全部" + records.length + "车.xls", "application/vnd.ms-excel;charset=utf-8");
       });
 
       $("btnExpSummary").addEventListener("click", function () {
