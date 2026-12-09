@@ -1633,9 +1633,10 @@
 
       var css = [
         "table{border-collapse:collapse;mso-table-layout-alt:fixed;mso-table-lspace:0pt;mso-table-rspace:0pt}",
-        "td{font-family:SimSun;font-size:10pt;vertical-align:middle;white-space:normal;word-break:break-all}",
+        "td{font-family:SimSun;font-size:10pt;vertical-align:middle;white-space:normal;word-break:break-all;text-align:center}",
         ".t td{border:0.5pt solid #000000;padding:2px 3px;height:30px}",
         ".t td.k{background:#F2F2F2;text-align:center}",
+        ".t td.lf{text-align:left}",
         ".t td.smp{border:0.5pt solid #000000;text-align:center;vertical-align:top;padding:3px 1px 2px 1px;height:44px}",
         ".t td.big{font-size:12pt;font-weight:bold;text-align:center}",
         ".t td.bad{color:#C00000;font-weight:bold;text-align:center}",
@@ -1683,13 +1684,13 @@
           T("k", 2, "\u68c0\u6d4b\u65e5\u671f") + T("", 3, esc(r.date || "")) + "</tr>";
         body += "<tr>" +
           T("k", 2, "\u4f9b\u8d27\u5355\u4f4d") + T("", 2, esc(r.supplier || "")) +
-          T("k", 2, "\u62bd\u53f7\u7f16\u53f7") + T("", 3, esc(r.drawNo || "")) + "</tr>";
+          T("k", 2, "\u62bd\u53f7\u7f16\u53f7") + T("lf", 3, esc(r.drawNo || "")) + "</tr>";
         body += "<tr>" +
           T("k", 2, "\u51c0\u91cd\uff08\u5428\uff09") + T("", 2, esc(r.weight || "")) +
           T("k", 2, "\u6837\u54c1\u6570\u91cf") + T("", 3, r.samples.length + " \u4e2a") + "</tr>";
         body += "<tr>" +
           T("k", 2, "\u68c0\u6d4b\u4f9d\u636e") +
-          T("", 7, "YB/T 6191.1\u300a\u5e9f\u94a2\u94c1\u5206\u6790\u65b9\u6cd5\u300b\uff1b\u624b\u6301\u5f0f\u80fd\u91cf\u8272\u6563X\u5c04\u7ebf\u8367\u5149\u5149\u8c31\u6cd5\u534a\u5b9a\u91cf\u6cd5\uff08X\u5c04\u7ebf\u7ba1\u529f\u7387\u22652W\uff0c\u5206\u8fa8\u7387\u2264180eV\uff09", "font-size:9pt") +
+          T("lf", 7, "YB/T 6191.1\u300a\u5e9f\u94a2\u94c1\u5206\u6790\u65b9\u6cd5\u300b\uff1b\u624b\u6301\u5f0f\u80fd\u91cf\u8272\u6563X\u5c04\u7ebf\u8367\u5149\u5149\u8c31\u6cd5\u534a\u5b9a\u91cf\u6cd5\uff08X\u5c04\u7ebf\u7ba1\u529f\u7387\u22652W\uff0c\u5206\u8fa8\u7387\u2264180eV\uff09", "font-size:9pt") +
           "</tr>";
         body += "<tr>" +
           T("k", 2, "\u68c0\u6d4b\u65f6\u6bb5") + T("", 2, esc(period)) +
