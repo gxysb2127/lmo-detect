@@ -634,12 +634,12 @@
         <p class="note">样品磨光后，每个样品表面按九宫格（1—9）随机抽 <b>1 个点</b>检测。有多少个样品就抽多少个：27 个样品抽 27 个，28 个抽 28 个。抽出来的这一串数字，就是录入页「抽号编号」要填的内容。</p>
         <div class="setting-row">
           <label class="fld"><span>样品数量</span><input type="number" id="tCount" value="27" min="1" max="200" step="1" inputmode="numeric"></label>
-          <label class="fld"><span>车号（可不填）</span><input type="text" id="tCarNo" placeholder="豫E24680" autocomplete="off"></label>
+          <label class="fld"><span>车号</span><input type="text" id="tCarNo" placeholder="填了会一起带到录入页" autocomplete="off"></label>
         </div>
         <div class="actions">
           <button class="btn btn-primary" type="button" id="btnTestDraw">随机抽取检测点位</button>
-          <button class="btn" type="button" id="btnTestAgain" style="display:none">重新抽取</button>
         </div>
+        <p class="note">每车只抽一次。填进录入页后结果会自动清掉，不会和下一车混。</p>
       </div>
     </div>
 
@@ -648,6 +648,7 @@
       <div class="card-bd">
         <div class="test-grid" id="testGrid"></div>
         <p class="note" id="testPlain" style="font-family:var(--mono);word-break:break-all"></p>
+        <p class="note">点「填入录入页」后，这一车的点位和车号会一起带过去，本卡片随即清空。</p>
         <div class="actions" style="margin-top:12px">
           <button class="btn btn-primary" type="button" id="btnTestFill">填入录入页「抽号编号」</button>
           <button class="btn" type="button" id="btnTestCopy">复制数字</button>
@@ -1434,9 +1435,10 @@
       return h;
     }
 
-    function doTestDraw(isAgain) {
+    function doTestDraw() {
       var n = parseInt($("tCount").value, 10);
       if (!n || n < 1 || n > 200) { toast("样品数量填 1—200 之间"); $("tCount").focus(); return; }
+      if (testState && !confirm("上一车的点位还没填进录入页，重抽会覆盖掉，确定继续？")) return;
       var nos = [];
       for (var i = 0; i < n; i++) {
         nos.push(Math.floor(Math.random() * 9) + 1);
@@ -1453,9 +1455,8 @@
       $("testGrid").innerHTML = renderTestGrid(nos);
       $("testPlain").textContent = rec.plain;
       $("testHint").textContent = "共 " + n + " 个样品 · " + rec.time;
-      $("btnTestAgain").style.display = "";
       $("testCanvasBox").innerHTML = "";
-      toast(isAgain ? "已重新抽取" : "已抽取 " + n + " 个点位");
+      toast("已抽取 " + n + " 个点位");
     }
 
     function copyTestNos() {
@@ -2565,18 +2566,28 @@
       $("btnDraw").addEventListener("click", function () { doDraw(false); });
       $("btnDrawAgain").addEventListener("click", function () { doDraw(true); });
       $("btnDrawImg").addEventListener("click", function () { downloadDrawImg(drawState); });
-      $("btnTestDraw").addEventListener("click", function () { doTestDraw(false); });
-      $("btnTestAgain").addEventListener("click", function () { doTestDraw(true); });
+      $("btnTestDraw").addEventListener("click", function () { doTestDraw(); });
       $("btnTestCopy").addEventListener("click", copyTestNos);
       $("btnTestImg").addEventListener("click", downloadTestImg);
       $("btnTestFill").addEventListener("click", function () {
         if (!testState) { toast("先抽号"); return; }
-        var el = $("fDrawNo");
-        if (!el) return;
-        if (String(el.value || "").trim() && !confirm("录入页已经有抽号编号了，覆盖掉？")) return;
-        el.value = testState.plain;
+        var elNo = $("fDrawNo"), elCar = $("fCarNo");
+        if (!elNo || !elCar) return;
+        var car = String(testState.carNo || "").trim();
+        var curCar = String(elCar.value || "").trim();
+        var dirty = String(elNo.value || "").trim() || (car && curCar && curCar !== car);
+        if (dirty && !confirm("录入页已经有内容了，覆盖掉？")) return;
+        elNo.value = testState.plain;
+        if (car) elCar.value = car;
+        var cnt = testState.count;
+        testState = null;
+        $("testResult").style.display = "none";
+        $("testGrid").innerHTML = "";
+        $("testPlain").textContent = "";
+        $("testCanvasBox").innerHTML = "";
+        $("tCarNo").value = "";
         switchTab("entry");
-        toast("已填入录入页「抽号编号」，共 " + testState.count + " 个点");
+        toast("已填入录入页：" + (car ? car + " · " : "") + cnt + " 个点位");
       });
       $("btnDrawXls").addEventListener("click", function () {
         if (!cloud.user) { toast("请先登录"); return; }
