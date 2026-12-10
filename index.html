@@ -598,6 +598,10 @@
     <div class="card">
       <div class="card-hd"><h2>随机抽号</h2><span class="hint">九宫格取样点位</span></div>
       <div class="card-bd">
+        <p class="note is-warn" id="drawSetup" style="display:none">
+          <b>云端抽号表还没建</b>，抽号记录暂时存不进去。
+          <button class="btn btn-sm" type="button" id="btnDrawSetupOne" style="margin-left:8px">一键建表</button>
+        </p>
         <p class="note">卸车时把料按上、中、下三层分堆，每层按九宫格（1—9 格）随机抽 3 个点位，共 9 个点位；每个点位取 3 个样品，正好 27 个。点一次按钮，9 个点位一次全部抽出，并自动存档。</p>
         <div class="setting-row">
           <label class="fld"><span>车号</span><input type="text" id="dCarNo" placeholder="如 豫E24680" autocomplete="off"></label>
@@ -1353,9 +1357,11 @@
       drawApiList().then(function (rows) {
         drawLoading = false;
         drawCache = (rows || []).map(fromDrawRow);
+        hideDrawSetup();
         paintDraws();
       }).catch(function (e) {
         drawLoading = false;
+        if (isNoTableErr(e)) showDrawSetup();
         box.innerHTML = "<p class='note bad'>读取失败：" + esc(friendlyErr(e)) + "</p>";
       });
     }
@@ -1408,6 +1414,7 @@
         toast(isAgain ? "已重新抽取，已存云端" : "已抽取，已存云端");
       }).catch(function (e) {
         btn.disabled = false;
+        if (isNoTableErr(e)) showDrawSetup();
         toast("抽号失败：" + friendlyErr(e));
       });
     }
@@ -2549,6 +2556,12 @@
       });
 
       /* ---- 随机抽号 ---- */
+      $("btnDrawSetupOne").addEventListener("click", function () {
+        copyDrawSql();
+        setTimeout(function () {
+          window.open("https://supabase.com/dashboard/project/gniwmbfpntgqguubxwwj/sql/new", "_blank", "noopener");
+        }, 500);
+      });
       $("btnDraw").addEventListener("click", function () { doDraw(false); });
       $("btnDrawAgain").addEventListener("click", function () { doDraw(true); });
       $("btnDrawImg").addEventListener("click", function () { downloadDrawImg(drawState); });
@@ -2764,6 +2777,57 @@
       api("/rest/v1/rpc/approve_user", { method: "POST", body: { p_user_id: id } })
         .then(function () { toast("已通过"); renderStaff(); })
         .catch(function (e) { toast("操作失败：" + friendlyErr(e)); });
+    }
+
+    var DRAW_SQL = [
+      "create table if not exists lmo_draws(",
+      "  id text primary key,",
+      "  user_id uuid references users(id) on delete set null,",
+      "  no text, date text, draw_time text,",
+      "  car_no text, supplier text, material text,",
+      "  zones jsonb, created_by text,",
+      "  created_at timestamptz default now()",
+      ");",
+      "alter table lmo_draws enable row level security;",
+      "drop policy if exists lmo_draws_a on lmo_draws;",
+      "drop policy if exists lmo_draws_b on lmo_draws;",
+      "create policy lmo_draws_a on lmo_draws for all using(auth.uid() in(select id from users where role='admin' and approved=true));",
+      "create policy lmo_draws_b on lmo_draws for all using(auth.uid()=user_id) with check(auth.uid()=user_id);",
+      "create index if not exists lmo_draws_date_idx on lmo_draws(date);"
+    ].join("\n");
+
+    function copyDrawSql() {
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = DRAW_SQL;
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        toast(ok ? "已复制建表语句，去 Supabase 页面粘贴" : "复制失败，请手动选中");
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(DRAW_SQL).then(function () {
+          toast("已复制建表语句，去 Supabase 页面粘贴");
+        }).catch(fallback);
+      } else { fallback(); }
+    }
+
+    function showDrawSetup() {
+      var b = $("drawSetup");
+      if (b) b.style.display = "";
+    }
+
+    function hideDrawSetup() {
+      var b = $("drawSetup");
+      if (b) b.style.display = "none";
+    }
+
+    function isNoTableErr(e) {
+      var code = e && e.data && (e.data.code || e.data.error_code);
+      var msg = String((e && e.message) || "");
+      return code === "PGRST205" || code === "42P01" || /lmo_draws|Could not find the table|relation .* does not exist/i.test(msg);
     }
 
     var PWD_SQL = [
