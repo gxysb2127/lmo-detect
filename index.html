@@ -2790,22 +2790,7 @@
         .catch(function (e) { toast("操作失败：" + friendlyErr(e)); });
     }
 
-    var DRAW_SQL = [
-      "create table if not exists lmo_draws(",
-      "  id text primary key,",
-      "  user_id uuid references users(id) on delete set null,",
-      "  no text, date text, draw_time text,",
-      "  car_no text, supplier text, material text,",
-      "  zones jsonb, created_by text,",
-      "  created_at timestamptz default now()",
-      ");",
-      "alter table lmo_draws enable row level security;",
-      "drop policy if exists lmo_draws_a on lmo_draws;",
-      "drop policy if exists lmo_draws_b on lmo_draws;",
-      "create policy lmo_draws_a on lmo_draws for all using(auth.uid() in(select id from users where role='admin' and approved=true));",
-      "create policy lmo_draws_b on lmo_draws for all using(auth.uid()=user_id) with check(auth.uid()=user_id);",
-      "create index if not exists lmo_draws_date_idx on lmo_draws(date);"
-    ].join("\n");
+    var DRAW_SQL = 'create table if not exists lmo_draws(id text primary key,user_id uuid references users(id) on delete set null,no text,"date" text,draw_time text,car_no text,supplier text,material text,zones jsonb,created_by text,created_at timestamptz default now());alter table lmo_draws enable row level security;drop policy if exists lmo_draws_a on lmo_draws;drop policy if exists lmo_draws_b on lmo_draws;create policy lmo_draws_a on lmo_draws for all using(auth.uid() in(select id from users where role=\'admin\' and approved=true));create policy lmo_draws_b on lmo_draws for all using(auth.uid()=user_id) with check(auth.uid()=user_id);';
 
     function copyDrawSql() {
       function fallback() {
