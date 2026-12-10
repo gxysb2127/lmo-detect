@@ -186,6 +186,12 @@
   .draw-out .z{background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:5px 12px;font-family:var(--mono);font-size:13.5px;font-weight:700;letter-spacing:.5px}
   #drawCanvasBox{margin-top:12px;text-align:center}
   #drawCanvasBox canvas{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  .test-grid{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+  .test-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .test-row .idx{font-size:12px;color:var(--ink-3);width:60px;flex:0 0 auto;font-family:var(--mono)}
+  .test-row i{font-style:normal;width:30px;height:30px;line-height:30px;text-align:center;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px;font-family:var(--mono)}
+  @media (max-width:430px){ .test-row i{width:26px;height:26px;line-height:26px;font-size:13px} .test-row .idx{width:52px} }
+  #testCanvasBox canvas{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
 
   .live{
     display:flex;flex-wrap:wrap;gap:var(--sp-4);
@@ -615,6 +621,35 @@
           <button class="btn btn-primary" type="button" id="btnDrawImg">生成留痕图片并下载</button>
         </div>
         <div id="drawCanvasBox"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><h2>检测点位抽号</h2><span class="hint">每个样品抽 1 个点</span></div>
+      <div class="card-bd">
+        <p class="note">样品磨光后，每个样品表面按九宫格（1—9）随机抽 <b>1 个点</b>检测。有多少个样品就抽多少个：27 个样品抽 27 个，28 个抽 28 个。抽出来的这一串数字，就是录入页「抽号编号」要填的内容。</p>
+        <div class="setting-row">
+          <label class="fld"><span>样品数量</span><input type="number" id="tCount" value="27" min="1" max="200" step="1" inputmode="numeric"></label>
+          <label class="fld"><span>车号（可不填）</span><input type="text" id="tCarNo" placeholder="豫E24680" autocomplete="off"></label>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" id="btnTestDraw">随机抽取检测点位</button>
+          <button class="btn" type="button" id="btnTestAgain" style="display:none">重新抽取</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="testResult" style="display:none">
+      <div class="card-hd"><h2>检测点位结果</h2><span class="hint" id="testHint"></span></div>
+      <div class="card-bd">
+        <div class="test-grid" id="testGrid"></div>
+        <p class="note" id="testPlain" style="font-family:var(--mono);word-break:break-all"></p>
+        <div class="actions" style="margin-top:12px">
+          <button class="btn btn-primary" type="button" id="btnTestFill">填入录入页「抽号编号」</button>
+          <button class="btn" type="button" id="btnTestCopy">复制数字</button>
+          <button class="btn" type="button" id="btnTestImg">生成留痕图片</button>
+        </div>
+        <div id="testCanvasBox"></div>
       </div>
     </div>
 
@@ -1375,6 +1410,187 @@
         btn.disabled = false;
         toast("抽号失败：" + friendlyErr(e));
       });
+    }
+
+    /* ---------- 检测点位抽号（每样品抽 1 点） ---------- */
+    var testState = null;
+
+    function renderTestGrid(nos) {
+      var h = "";
+      for (var i = 0; i < nos.length; i += 9) {
+        var seg = nos.slice(i, i + 9);
+        var from = i + 1, to = i + seg.length;
+        h += "<div class='test-row'><span class='idx'>" + from + (to > from ? "-" + to : "") + "</span>";
+        for (var k = 0; k < seg.length; k++) h += "<i>" + seg[k] + "</i>";
+        h += "</div>";
+      }
+      return h;
+    }
+
+    function doTestDraw(isAgain) {
+      var n = parseInt($("tCount").value, 10);
+      if (!n || n < 1 || n > 200) { toast("样品数量填 1—200 之间"); $("tCount").focus(); return; }
+      var nos = [];
+      for (var i = 0; i < n; i++) {
+        nos.push(Math.floor(Math.random() * 9) + 1);
+      }
+      var rec = {
+        count: n,
+        carNo: String($("tCarNo").value || "").trim(),
+        time: nowStr(),
+        nos: nos,
+        plain: nos.join(".")
+      };
+      testState = rec;
+      $("testResult").style.display = "";
+      $("testGrid").innerHTML = renderTestGrid(nos);
+      $("testPlain").textContent = rec.plain;
+      $("testHint").textContent = "共 " + n + " 个样品 · " + rec.time;
+      $("btnTestAgain").style.display = "";
+      $("testCanvasBox").innerHTML = "";
+      toast(isAgain ? "已重新抽取" : "已抽取 " + n + " 个点位");
+    }
+
+    function copyTestNos() {
+      if (!testState) { toast("先抽号"); return; }
+      var txt = testState.plain;
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = txt;
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        toast(ok ? "已复制" : "复制失败，手动选中复制");
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { toast("已复制"); }).catch(fallback);
+      } else { fallback(); }
+    }
+
+    function buildTestCanvas(rec) {
+      var nos = rec.nos || [];
+      var rows = Math.ceil(nos.length / 9);
+      var W = 900;
+      var H = 470 + rows * 72 + 190;
+      var cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      var x = cv.getContext("2d");
+      var FONT = "'Microsoft YaHei','PingFang SC','Hiragino Sans GB','Heiti SC',sans-serif";
+
+      x.fillStyle = "#ffffff";
+      x.fillRect(0, 0, W, H);
+
+      x.save();
+      x.translate(W / 2, H / 2);
+      x.rotate(-Math.PI / 9);
+      x.fillStyle = "rgba(31,78,121,0.05)";
+      x.font = "23px " + FONT;
+      x.textAlign = "center";
+      x.textBaseline = "middle";
+      for (var yy = -H / 2; yy <= H / 2; yy += 116) {
+        for (var xx = -620; xx <= 620; xx += 310) x.fillText(rec.time || "", xx, yy);
+      }
+      x.restore();
+      x.textBaseline = "alphabetic";
+
+      x.strokeStyle = "#12212e"; x.lineWidth = 3;
+      x.strokeRect(24, 24, W - 48, H - 48);
+
+      x.textAlign = "center";
+      x.fillStyle = "#12212e";
+      x.font = "bold 37px " + FONT;
+      x.fillText("含钼生铁检测点位随机抽取单", W / 2, 96);
+      x.font = "19px " + FONT;
+      x.fillStyle = "#51636f";
+      x.fillText("沙钢永兴特钢 · 技术质量处验收班", W / 2, 132);
+
+      x.strokeStyle = "#9fb0bd"; x.lineWidth = 1.5;
+      x.beginPath(); x.moveTo(60, 156); x.lineTo(W - 60, 156); x.stroke();
+
+      x.font = "21px " + FONT;
+      x.fillStyle = "#1f4e79"; x.textAlign = "left";
+      x.fillText("车号：" + (rec.carNo || "—"), 60, 192);
+      x.fillStyle = "#51636f"; x.textAlign = "right";
+      x.fillText("抽取时间：" + (rec.time || ""), W - 60, 192);
+
+      x.textAlign = "left";
+      x.font = "19px " + FONT;
+      x.fillStyle = "#51636f";
+      x.fillText("样品数量：" + nos.length + " 个（每样品抽 1 个点）", 60, 228);
+
+      var cell = 58, gap = 12;
+      var gridW = cell * 9 + gap * 8;
+      var idxW = 84;
+      var startX = (W - (gridW + idxW)) / 2;
+      var top = 262;
+
+      for (var r = 0; r < rows; r++) {
+        var y0 = top + r * 72;
+        x.textAlign = "right";
+        x.font = "18px " + FONT;
+        x.fillStyle = "#8394a0";
+        var a1 = r * 9 + 1, a2 = Math.min((r + 1) * 9, nos.length);
+        x.fillText(a1 + (a2 > a1 ? "-" + a2 : ""), startX + idxW - 16, y0 + cell / 2 + 7);
+
+        for (var c = 0; c < 9; c++) {
+          var gi = r * 9 + c;
+          var px = startX + idxW + c * (cell + gap);
+          if (gi >= nos.length) {
+            x.strokeStyle = "#e6ebef"; x.lineWidth = 1.2;
+            x.setLineDash([4, 4]);
+            x.strokeRect(px, y0, cell, cell);
+            x.setLineDash([]);
+            continue;
+          }
+          x.fillStyle = "#e3ecf4";
+          x.fillRect(px, y0, cell, cell);
+          x.strokeStyle = "#1f4e79"; x.lineWidth = 1.4;
+          x.strokeRect(px, y0, cell, cell);
+          x.fillStyle = "#1f4e79";
+          x.font = "bold 26px " + FONT;
+          x.textAlign = "center";
+          x.fillText(String(nos[gi]), px + cell / 2, y0 + cell / 2 + 10);
+        }
+      }
+
+      var by = top + rows * 72 + 22;
+      var bh = 96;
+      x.fillStyle = "#f5f8fa";
+      x.fillRect(60, by, W - 120, bh);
+      x.strokeStyle = "#d3dbe2"; x.lineWidth = 1;
+      x.strokeRect(60, by, W - 120, bh);
+      x.textAlign = "left";
+      x.font = "17px " + FONT;
+      x.fillStyle = "#51636f";
+      x.fillText("说明：格内数字为该样品表面的九宫格点位号（1—9，按左上起横向排列），检测即测该点位。", 76, by + 34);
+      x.fillText("本单由系统随机生成，点位不可更改；检测时按样品顺序对号入座。", 76, by + 62);
+
+      x.textAlign = "center";
+      x.font = "16px " + FONT;
+      x.fillStyle = "#8394a0";
+      x.fillText("生成时间：" + (rec.time || ""), W / 2, H - 46);
+
+      return cv;
+    }
+
+    function downloadTestImg() {
+      if (!testState) { toast("先抽号"); return; }
+      try {
+        var cv = buildTestCanvas(testState);
+        var a = document.createElement("a");
+        a.href = cv.toDataURL("image/png");
+        a.download = "检测点位_" + String(testState.time).replace(/[-: ]/g, "").slice(0, 14) + "_" +
+          (testState.carNo || "无车号") + "_" + testState.count + "点.png";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { if (a.parentNode) document.body.removeChild(a); }, 1500);
+        toast("图片已下载");
+      } catch (e) {
+        toast("生成图片失败：" + (e && e.message ? e.message : "浏览器不支持"));
+      }
     }
 
     function buildDrawCanvas(rec) {
@@ -2336,6 +2552,19 @@
       $("btnDraw").addEventListener("click", function () { doDraw(false); });
       $("btnDrawAgain").addEventListener("click", function () { doDraw(true); });
       $("btnDrawImg").addEventListener("click", function () { downloadDrawImg(drawState); });
+      $("btnTestDraw").addEventListener("click", function () { doTestDraw(false); });
+      $("btnTestAgain").addEventListener("click", function () { doTestDraw(true); });
+      $("btnTestCopy").addEventListener("click", copyTestNos);
+      $("btnTestImg").addEventListener("click", downloadTestImg);
+      $("btnTestFill").addEventListener("click", function () {
+        if (!testState) { toast("先抽号"); return; }
+        var el = $("fDrawNo");
+        if (!el) return;
+        if (String(el.value || "").trim() && !confirm("录入页已经有抽号编号了，覆盖掉？")) return;
+        el.value = testState.plain;
+        switchTab("entry");
+        toast("已填入录入页「抽号编号」，共 " + testState.count + " 个点");
+      });
       $("btnDrawXls").addEventListener("click", function () {
         if (!cloud.user) { toast("请先登录"); return; }
         toast("正在从云端拉取汇总…");
