@@ -626,7 +626,7 @@
           <button class="btn" type="button" id="btnDrawXls">导出抽号汇总（Excel）</button>
           <button class="btn" type="button" id="btnDrawImgAll">批量生成图片（选中的）</button>
         </div>
-        <p class="note">抽号记录存在本机浏览器里，换电脑不会自动带过去；导出汇总表可以留档、也可以发给别人看。留痕图片下载后自行上传无人计量系统。</p>
+        <p class="note">抽号记录存在云端，换台电脑、换个账号登录都能看到；管理员能看到全部人的记录并汇总导出。留痕图片下载后自行上传无人计量系统。</p>
       </div>
     </div>
   </section>
@@ -691,7 +691,7 @@
       var code = e.data && (e.data.code || e.data.error_code);
       var msg = String(e.message || "");
       if (code === "PGRST205" || code === "42P01" || /Could not find the table|relation .* does not exist/i.test(msg)) {
-        return "云端还没有建表，请先在 Supabase 的 SQL Editor 执行「含钼生铁_建表.sql」";
+        return "云端还没有建表，请先在 Supabase 的 SQL Editor 执行「低钼生铁_建表.sql」";
       }
       if (code === "42501" || e.status === 403) return "没有权限，账号可能还没审批通过";
       if (e.status === 401) return "登录已过期，请重新登录";
@@ -1185,24 +1185,13 @@
       return { text: "合格", cls: "ok" };
     }
 
-    /* ================= 随机抽号（九宫格取样点位） ================= */
-    var DRAW_KEY = "lmo_draws_v1";
+    /* ================= 随机抽号（云端汇总 · 三层九宫格） ================= */
+    var DRAW_TABLE = "lmo_draws";
     var ZONE_ROWS = ["A", "B", "C"];
     var ZONE_ROW_NAME = { A: "上层", B: "中层", C: "下层" };
     var drawState = null;
-
-    function loadDraws() {
-      try {
-        var raw = localStorage.getItem(DRAW_KEY);
-        var arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
-      } catch (e) { return []; }
-    }
-
-    function saveDraws(arr) {
-      try { localStorage.setItem(DRAW_KEY, JSON.stringify(arr)); return true; }
-      catch (e) { return false; }
-    }
+    var drawCache = [];
+    var drawLoading = false;
 
     function shufflePick3() {
       var pool = [1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -1224,12 +1213,55 @@
       return zones;
     }
 
-    function drawSeqOf(dateStr) {
-      var all = loadDraws(), n = 0;
-      for (var i = 0; i < all.length; i++) {
-        if (String(all[i].date || "") === dateStr) n++;
-      }
-      return n + 1;
+    function toDrawRow(r) {
+      return {
+        id: r.id,
+        user_id: (cloud.user && cloud.user.id) || null,
+        no: r.no || "",
+        date: r.date || "",
+        draw_time: r.time || "",
+        car_no: r.carNo || "",
+        supplier: r.supplier || "",
+        material: r.material || "含钼生铁",
+        zones: r.zones || [],
+        created_by: r.createdBy || (cloud.profile && cloud.profile.name) || ""
+      };
+    }
+
+    function fromDrawRow(row) {
+      return {
+        id: row.id,
+        no: row.no || "",
+        date: row.date || "",
+        time: row.draw_time || "",
+        carNo: row.car_no || "",
+        supplier: row.supplier || "",
+        material: row.material || "含钼生铁",
+        zones: Array.isArray(row.zones) ? row.zones : [],
+        createdBy: row.created_by || ""
+      };
+    }
+
+    function drawApiList() {
+      return withRefresh(function () {
+        return api("/rest/v1/" + DRAW_TABLE + "?select=*&order=created_at.desc&limit=5000");
+      });
+    }
+
+    function drawApiPush(rec) {
+      return withRefresh(function () {
+        return api("/rest/v1/" + DRAW_TABLE, {
+          method: "POST",
+          prefer: "resolution=merge-duplicates,return=minimal",
+          body: [toDrawRow(rec)]
+        });
+      });
+    }
+
+    function drawApiDelete(id) {
+      return withRefresh(function () {
+        return api("/rest/v1/" + DRAW_TABLE + "?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+      });
     }
 
     function renderDrawGridHTML(zones) {
@@ -1247,23 +1279,23 @@
       return html;
     }
 
-    function renderDraws() {
-      var all = loadDraws();
+    function paintDraws() {
       var box = $("drawList");
       if (!box) return;
-      $("drawCount").textContent = all.length ? "共 " + all.length + " 条" : "";
-      if (!all.length) {
-        box.innerHTML = "<p class='note'>还没有抽号记录。上面抽一次就自动存进来了。</p>";
+      $("drawCount").textContent = drawCache.length ? "云端共 " + drawCache.length + " 条" : "";
+      if (!drawCache.length) {
+        box.innerHTML = "<p class='note'>云端还没有抽号记录。上面抽一次就自动存进云端，换台电脑也能看到。</p>";
         return;
       }
-      var h = "<table class='staff-tb'><tr><th>抽取时间</th><th>车号</th><th>供货单位</th><th>点位</th><th>操作</th></tr>";
-      for (var i = all.length - 1; i >= 0; i--) {
-        var d = all[i] || {};
+      var h = "<table class='staff-tb'><tr><th>抽取时间</th><th>车号</th><th>供货单位</th><th>点位</th><th>操作人</th><th>操作</th></tr>";
+      for (var i = 0; i < drawCache.length; i++) {
+        var d = drawCache[i] || {};
         h += "<tr>";
         h += "<td class='em'>" + esc(d.time || "") + "</td>";
         h += "<td><b>" + esc(d.carNo || "") + "</b></td>";
         h += "<td class='em'>" + esc(d.supplier || "—") + "</td>";
-        h += "<td class='em' style='font-family:var(--mono)'>" + esc((d.zones || []).join(" ")) + "</td>";
+        h += "<td class='em' style='font-family:var(--mono);white-space:normal'>" + esc((d.zones || []).join(" ")) + "</td>";
+        h += "<td class='em'>" + esc(d.createdBy || "—") + "</td>";
         h += "<td><button class='mini' type='button' data-img='" + esc(d.id) + "'>图片</button>" +
           "<button class='mini' type='button' data-del='" + esc(d.id) + "'>删除</button></td>";
         h += "</tr>";
@@ -1272,7 +1304,29 @@
       box.innerHTML = h;
     }
 
+    function renderDraws() {
+      var box = $("drawList");
+      if (!box) return;
+      if (!cloud.user) {
+        box.innerHTML = "<p class='note'>登录后可以看到抽号记录。</p>";
+        $("drawCount").textContent = "";
+        return;
+      }
+      if (drawLoading) return;
+      drawLoading = true;
+      box.innerHTML = "<p class='note'>正在读取云端记录…</p>";
+      drawApiList().then(function (rows) {
+        drawLoading = false;
+        drawCache = (rows || []).map(fromDrawRow);
+        paintDraws();
+      }).catch(function (e) {
+        drawLoading = false;
+        box.innerHTML = "<p class='note bad'>读取失败：" + esc(friendlyErr(e)) + "</p>";
+      });
+    }
+
     function doDraw(isAgain) {
+      if (!cloud.user) { toast("请先登录再抽号"); return; }
       var carNo = String($("dCarNo").value || "").trim();
       var supplier = String($("dSupplier").value || "").trim();
       var material = String($("dMaterial").value || "").trim() || "含钼生铁";
@@ -1280,37 +1334,47 @@
 
       var zones = makeZones();
       var dateStr = todayStr();
-      var seq = drawSeqOf(dateStr);
-      var rec = {
-        id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-        no: "QH-" + dateStr.replace(/-/g, "") + "-" + ("00" + seq).slice(-3),
-        date: dateStr,
-        time: nowStr(),
-        carNo: carNo,
-        supplier: supplier,
-        material: material,
-        zones: zones
-      };
+      var btn = $("btnDraw");
+      btn.disabled = true;
 
-      var all = loadDraws();
-      all.push(rec);
-      if (!saveDraws(all)) toast("本机存不下，请检查浏览器存储权限");
-
-      drawState = rec;
-      $("drawResult").style.display = "";
-      $("drawGridBox").innerHTML = renderDrawGridHTML(zones);
-      $("drawNo").textContent = rec.no;
-      var parts = [];
-      for (var r = 0; r < 3; r++) {
-        parts.push("<span class='z'>" + ZONE_ROW_NAME[ZONE_ROWS[r]] + "：" + zones[r * 3] + " " + zones[r * 3 + 1] + " " + zones[r * 3 + 2] + "</span>");
-      }
-      $("drawZones").innerHTML = parts.join("");
-      $("drawInfo").textContent = "车号 " + carNo + " · " + (supplier || "未填供货单位") + " · " + material +
-        " · 9 个点位 × 每点位 3 个样品 = 27 个样品";
-      $("btnDrawAgain").style.display = "";
-      $("drawCanvasBox").innerHTML = "";
-      renderDraws();
-      toast(isAgain ? "已重新抽取并存档" : "已抽取并存档");
+      drawApiList().then(function (rows) {
+        var list = (rows || []).map(fromDrawRow);
+        var seq = 0;
+        for (var i = 0; i < list.length; i++) { if (list[i].date === dateStr) seq++; }
+        seq += 1;
+        var rec = {
+          id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+          no: "QH-" + dateStr.replace(/-/g, "") + "-" + ("00" + seq).slice(-3),
+          date: dateStr,
+          time: nowStr(),
+          carNo: carNo,
+          supplier: supplier,
+          material: material,
+          zones: zones,
+          createdBy: (cloud.profile && cloud.profile.name) || ""
+        };
+        return drawApiPush(rec).then(function () { return rec; });
+      }).then(function (rec) {
+        btn.disabled = false;
+        drawState = rec;
+        $("drawResult").style.display = "";
+        $("drawGridBox").innerHTML = renderDrawGridHTML(zones);
+        $("drawNo").textContent = rec.no;
+        var parts = [];
+        for (var r = 0; r < 3; r++) {
+          parts.push("<span class='z'>" + ZONE_ROW_NAME[ZONE_ROWS[r]] + "：" + zones[r * 3] + " " + zones[r * 3 + 1] + " " + zones[r * 3 + 2] + "</span>");
+        }
+        $("drawZones").innerHTML = parts.join("");
+        $("drawInfo").textContent = "车号 " + carNo + " · " + (supplier || "未填供货单位") + " · " + material +
+          " · 9 个点位 × 每点位 3 个样品 = 27 个样品";
+        $("btnDrawAgain").style.display = "";
+        $("drawCanvasBox").innerHTML = "";
+        renderDraws();
+        toast(isAgain ? "已重新抽取，已存云端" : "已抽取，已存云端");
+      }).catch(function (e) {
+        btn.disabled = false;
+        toast("抽号失败：" + friendlyErr(e));
+      });
     }
 
     function buildDrawCanvas(rec) {
@@ -2273,13 +2337,20 @@
       $("btnDrawAgain").addEventListener("click", function () { doDraw(true); });
       $("btnDrawImg").addEventListener("click", function () { downloadDrawImg(drawState); });
       $("btnDrawXls").addEventListener("click", function () {
-        var all = loadDraws();
-        if (!all.length) { toast("还没有抽号记录"); return; }
-        download(buildDrawXls(all), "抽号汇总_" + todayStr() + ".xls", "application/vnd.ms-excel;charset=utf-8");
+        if (!cloud.user) { toast("请先登录"); return; }
+        toast("正在从云端拉取汇总…");
+        drawApiList().then(function (rows) {
+          var list = (rows || []).map(fromDrawRow);
+          if (!list.length) { toast("云端还没有抽号记录"); return; }
+          list.sort(function (a, b) { return String(a.time).localeCompare(String(b.time)); });
+          download(buildDrawXls(list), "抽号汇总_" + todayStr() + ".xls", "application/vnd.ms-excel;charset=utf-8");
+          drawCache = list.slice().reverse();
+          paintDraws();
+        }).catch(function (e) { toast("导出失败：" + friendlyErr(e)); });
       });
       $("btnDrawImgAll").addEventListener("click", function () {
-        var all = loadDraws();
-        if (!all.length) { toast("还没有抽号记录"); return; }
+        if (!drawCache.length) { toast("还没有抽号记录"); return; }
+        var all = drawCache.slice();
         toast("逐条下载 " + all.length + " 张，稍等");
         var i = 0;
         (function next() {
@@ -2295,17 +2366,18 @@
         var idImg = t.getAttribute("data-img");
         var idDel = t.getAttribute("data-del");
         if (idImg) {
-          var all = loadDraws(), rec = null;
-          for (var i = 0; i < all.length; i++) if (all[i].id === idImg) rec = all[i];
+          var rec = null;
+          for (var i = 0; i < drawCache.length; i++) if (drawCache[i].id === idImg) rec = drawCache[i];
           if (rec) downloadDrawImg(rec);
           return;
         }
         if (idDel) {
-          if (!confirm("删除这条抽号记录？")) return;
-          var arr = loadDraws().filter(function (x) { return x.id !== idDel; });
-          saveDraws(arr);
-          renderDraws();
-          toast("已删除");
+          if (!confirm("删除这条抽号记录？云端会一起删掉，别人也看不到了")) return;
+          drawApiDelete(idDel).then(function () {
+            drawCache = drawCache.filter(function (x) { return x.id !== idDel; });
+            paintDraws();
+            toast("已删除");
+          }).catch(function (e) { toast("删除失败：" + friendlyErr(e)); });
         }
       });
 
