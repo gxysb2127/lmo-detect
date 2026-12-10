@@ -72,11 +72,15 @@
     border-bottom:1px solid var(--line);
     position:sticky;top:var(--topbar-h,48px);z-index:20;
   }
-  .tabs .wrap{display:flex;gap:2px;padding:0}
+  .tabs .wrap{display:flex;gap:2px;padding:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tabs .wrap::-webkit-scrollbar{display:none}
   .tabs button{
     appearance:none;background:none;border:0;border-bottom:2px solid transparent;
     padding:12px 16px;font-size:15px;font-family:inherit;color:var(--ink-2);
-    cursor:pointer;font-weight:500;
+    cursor:pointer;font-weight:500;white-space:nowrap;flex:0 0 auto;
+  }
+  @media (max-width:430px){
+    .tabs button{padding:11px 11px;font-size:14.5px}
   }
   .tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:650}
   .tabs button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
@@ -172,6 +176,16 @@
   .staff-tb .mini{border:1px solid var(--line);background:#fff;color:var(--accent);border-radius:6px;padding:4px 9px;font-size:12.5px;font-family:inherit;cursor:pointer;margin-right:6px}
   .staff-tb .mini:active{background:#eef4fa}
   .staff-tb .mini.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+  .draw-rows{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px}
+  .draw-row{flex:1;min-width:170px}
+  .draw-row h4{margin:0 0 7px;font-size:13px;font-weight:650;color:var(--ink-2)}
+  .draw-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:190px}
+  .draw-grid .g{border:1px solid var(--line);border-radius:6px;background:#fff;text-align:center;padding:9px 0;font-size:14px;color:var(--ink-3);font-family:var(--mono)}
+  .draw-grid .g.on{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700}
+  .draw-out{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+  .draw-out .z{background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:5px 12px;font-family:var(--mono);font-size:13.5px;font-weight:700;letter-spacing:.5px}
+  #drawCanvasBox{margin-top:12px;text-align:center}
+  #drawCanvasBox canvas{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
 
   .live{
     display:flex;flex-wrap:wrap;gap:var(--sp-4);
@@ -411,6 +425,7 @@
     <button role="tab" id="tabbtn-entry" aria-controls="panel-entry" aria-selected="true">数据录入</button>
     <button role="tab" id="tabbtn-ledger" aria-controls="panel-ledger" aria-selected="false">检测台账</button>
     <button role="tab" id="tabbtn-setting" aria-controls="panel-setting" aria-selected="false">设置与导出</button>
+    <button role="tab" id="tabbtn-draw" aria-controls="panel-draw" aria-selected="false">随机抽号</button>
   </div>
 </nav>
 
@@ -568,6 +583,50 @@
         <p style="margin:0 0 10px"><b style="color:var(--ink)">4. 管理员看全量、导出打印</b><br>管理员用自己账号登录，「检测台账」里直接就是所有人的记录，按检测人员、按日期、按车号筛完，点「导出筛选」或「导出勾选」出 Excel，一车一个工作表、一车一页 A4、带三方签字栏。在办公电脑上登录导出，文件直接落在电脑里，不用再让谁发微信传过来。<br>编号按 <b>HMST-年月日-序号</b> 自动生成，同一天第一车是 001、第二车 002，第二天从 001 重新开始。内控编号在「设置」里填，填一次以后每张表都带上，留空就印一道横线手填。</p>
         <p style="margin:0 0 10px"><b style="color:var(--ink)">5. 人员与密码</b><br>管理员在「设置 → 人员管理」里能看到全部人员名单，新注册的账号显示「待审批」，点「通过」才能用。谁忘了密码，点他那行的「重置密码」，密码立刻变成 <b>123456</b>，你告诉他一声，让他登录后自己改。普通检测员看不到这个区块。</p>
         <p style="margin:0"><b style="color:var(--ink)">6. 不用再传数据包</b><br>每填一车，提交那一刻就存进云端了，不用再导出文件发微信、也不用谁来导入合并。检测员各填各的，管理员登录就看见全部；断网时先存手机，联网自动补传。「备份数据 / 恢复备份」只在换手机、换浏览器时用。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 随机抽号 ============ -->
+  <section class="panel" id="panel-draw" role="tabpanel" aria-labelledby="tabbtn-draw">
+    <div class="card">
+      <div class="card-hd"><h2>随机抽号</h2><span class="hint">九宫格取样点位</span></div>
+      <div class="card-bd">
+        <p class="note">卸车时把料按上、中、下三层分堆，每层按九宫格（1—9 格）随机抽 3 个点位，共 9 个点位；每个点位取 3 个样品，正好 27 个。点一次按钮，9 个点位一次全部抽出，并自动存档。</p>
+        <div class="setting-row">
+          <label class="fld"><span>车号</span><input type="text" id="dCarNo" placeholder="如 豫E24680" autocomplete="off"></label>
+          <label class="fld"><span>供货单位</span><input type="text" id="dSupplier" placeholder="如 资环链金（华中）" autocomplete="off"></label>
+          <label class="fld"><span>料型</span><input type="text" id="dMaterial" value="含钼生铁"></label>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" id="btnDraw">随机抽取 9 个点位</button>
+          <button class="btn" type="button" id="btnDrawAgain" style="display:none">重新抽取</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="drawResult" style="display:none">
+      <div class="card-hd"><h2>抽取结果</h2><span class="hint" id="drawNo"></span></div>
+      <div class="card-bd">
+        <div class="draw-rows" id="drawGridBox"></div>
+        <div class="draw-out" id="drawZones"></div>
+        <p class="note" id="drawInfo"></p>
+        <div class="actions" style="margin-top:12px">
+          <button class="btn btn-primary" type="button" id="btnDrawImg">生成留痕图片并下载</button>
+        </div>
+        <div id="drawCanvasBox"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><h2>抽号记录</h2><span class="hint" id="drawCount"></span></div>
+      <div class="card-bd">
+        <div id="drawList"></div>
+        <div class="actions" style="margin-top:12px">
+          <button class="btn" type="button" id="btnDrawXls">导出抽号汇总（Excel）</button>
+          <button class="btn" type="button" id="btnDrawImgAll">批量生成图片（选中的）</button>
+        </div>
+        <p class="note">抽号记录存在本机浏览器里，换电脑不会自动带过去；导出汇总表可以留档、也可以发给别人看。留痕图片下载后自行上传无人计量系统。</p>
       </div>
     </div>
   </section>
@@ -1126,9 +1185,320 @@
       return { text: "合格", cls: "ok" };
     }
 
+    /* ================= 随机抽号（九宫格取样点位） ================= */
+    var DRAW_KEY = "lmo_draws_v1";
+    var ZONE_ROWS = ["A", "B", "C"];
+    var ZONE_ROW_NAME = { A: "上层", B: "中层", C: "下层" };
+    var drawState = null;
+
+    function loadDraws() {
+      try {
+        var raw = localStorage.getItem(DRAW_KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function saveDraws(arr) {
+      try { localStorage.setItem(DRAW_KEY, JSON.stringify(arr)); return true; }
+      catch (e) { return false; }
+    }
+
+    function shufflePick3() {
+      var pool = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+      for (var i = pool.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+      }
+      var r = pool.slice(0, 3);
+      r.sort(function (a, b) { return a - b; });
+      return r;
+    }
+
+    function makeZones() {
+      var zones = [];
+      for (var i = 0; i < 3; i++) {
+        var picks = shufflePick3();
+        for (var k = 0; k < 3; k++) zones.push(ZONE_ROWS[i] + picks[k]);
+      }
+      return zones;
+    }
+
+    function drawSeqOf(dateStr) {
+      var all = loadDraws(), n = 0;
+      for (var i = 0; i < all.length; i++) {
+        if (String(all[i].date || "") === dateStr) n++;
+      }
+      return n + 1;
+    }
+
+    function renderDrawGridHTML(zones) {
+      var hit = {};
+      for (var i = 0; i < zones.length; i++) hit[zones[i]] = true;
+      var html = "";
+      for (var r = 0; r < 3; r++) {
+        var row = ZONE_ROWS[r];
+        html += "<div class='draw-row'><h4>" + ZONE_ROW_NAME[row] + "（" + row + "）</h4><div class='draw-grid'>";
+        for (var n = 1; n <= 9; n++) {
+          html += "<div class='g" + (hit[row + n] ? " on" : "") + "'>" + row + n + "</div>";
+        }
+        html += "</div></div>";
+      }
+      return html;
+    }
+
+    function renderDraws() {
+      var all = loadDraws();
+      var box = $("drawList");
+      if (!box) return;
+      $("drawCount").textContent = all.length ? "共 " + all.length + " 条" : "";
+      if (!all.length) {
+        box.innerHTML = "<p class='note'>还没有抽号记录。上面抽一次就自动存进来了。</p>";
+        return;
+      }
+      var h = "<table class='staff-tb'><tr><th>抽取时间</th><th>车号</th><th>供货单位</th><th>点位</th><th>操作</th></tr>";
+      for (var i = all.length - 1; i >= 0; i--) {
+        var d = all[i] || {};
+        h += "<tr>";
+        h += "<td class='em'>" + esc(d.time || "") + "</td>";
+        h += "<td><b>" + esc(d.carNo || "") + "</b></td>";
+        h += "<td class='em'>" + esc(d.supplier || "—") + "</td>";
+        h += "<td class='em' style='font-family:var(--mono)'>" + esc((d.zones || []).join(" ")) + "</td>";
+        h += "<td><button class='mini' type='button' data-img='" + esc(d.id) + "'>图片</button>" +
+          "<button class='mini' type='button' data-del='" + esc(d.id) + "'>删除</button></td>";
+        h += "</tr>";
+      }
+      h += "</table>";
+      box.innerHTML = h;
+    }
+
+    function doDraw(isAgain) {
+      var carNo = String($("dCarNo").value || "").trim();
+      var supplier = String($("dSupplier").value || "").trim();
+      var material = String($("dMaterial").value || "").trim() || "含钼生铁";
+      if (!carNo) { toast("先填车号再抽"); $("dCarNo").focus(); return; }
+
+      var zones = makeZones();
+      var dateStr = todayStr();
+      var seq = drawSeqOf(dateStr);
+      var rec = {
+        id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        no: "QH-" + dateStr.replace(/-/g, "") + "-" + ("00" + seq).slice(-3),
+        date: dateStr,
+        time: nowStr(),
+        carNo: carNo,
+        supplier: supplier,
+        material: material,
+        zones: zones
+      };
+
+      var all = loadDraws();
+      all.push(rec);
+      if (!saveDraws(all)) toast("本机存不下，请检查浏览器存储权限");
+
+      drawState = rec;
+      $("drawResult").style.display = "";
+      $("drawGridBox").innerHTML = renderDrawGridHTML(zones);
+      $("drawNo").textContent = rec.no;
+      var parts = [];
+      for (var r = 0; r < 3; r++) {
+        parts.push("<span class='z'>" + ZONE_ROW_NAME[ZONE_ROWS[r]] + "：" + zones[r * 3] + " " + zones[r * 3 + 1] + " " + zones[r * 3 + 2] + "</span>");
+      }
+      $("drawZones").innerHTML = parts.join("");
+      $("drawInfo").textContent = "车号 " + carNo + " · " + (supplier || "未填供货单位") + " · " + material +
+        " · 9 个点位 × 每点位 3 个样品 = 27 个样品";
+      $("btnDrawAgain").style.display = "";
+      $("drawCanvasBox").innerHTML = "";
+      renderDraws();
+      toast(isAgain ? "已重新抽取并存档" : "已抽取并存档");
+    }
+
+    function buildDrawCanvas(rec) {
+      var W = 900, H = 1050;
+      var cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      var x = cv.getContext("2d");
+      var FONT = "'Microsoft YaHei','PingFang SC','Hiragino Sans GB','Heiti SC',sans-serif";
+
+      x.fillStyle = "#ffffff";
+      x.fillRect(0, 0, W, H);
+
+      x.save();
+      x.translate(W / 2, H / 2);
+      x.rotate(-Math.PI / 9);
+      x.fillStyle = "rgba(31,78,121,0.05)";
+      x.font = "23px " + FONT;
+      x.textAlign = "center";
+      x.textBaseline = "middle";
+      for (var yy = -640; yy <= 640; yy += 116) {
+        for (var xx = -620; xx <= 620; xx += 310) {
+          x.fillText(rec.time || "", xx, yy);
+        }
+      }
+      x.restore();
+      x.textBaseline = "alphabetic";
+
+      x.strokeStyle = "#12212e";
+      x.lineWidth = 3;
+      x.strokeRect(24, 24, W - 48, H - 48);
+
+      x.textAlign = "center";
+      x.fillStyle = "#12212e";
+      x.font = "bold 37px " + FONT;
+      x.fillText("含钼生铁取样点位随机抽取单", W / 2, 96);
+      x.font = "19px " + FONT;
+      x.fillStyle = "#51636f";
+      x.fillText("沙钢永兴特钢 · 技术质量处验收班", W / 2, 132);
+
+      x.strokeStyle = "#9fb0bd"; x.lineWidth = 1.5;
+      x.beginPath(); x.moveTo(60, 156); x.lineTo(W - 60, 156); x.stroke();
+
+      x.font = "21px " + FONT;
+      x.fillStyle = "#1f4e79"; x.textAlign = "left";
+      x.fillText("编号：" + (rec.no || ""), 60, 192);
+      x.fillStyle = "#51636f"; x.textAlign = "right";
+      x.fillText("抽取时间：" + (rec.time || ""), W - 60, 192);
+
+      var tx = 60, ty = 216, tw = W - 120, rh = 48, c1 = 190;
+      var rows = [
+        ["车　　号", rec.carNo || "—"],
+        ["供货单位", rec.supplier || "—"],
+        ["料　　型", rec.material || "含钼生铁"],
+        ["取样方式", "上中下三层 · 九宫格随机 · 每点位 3 样"]
+      ];
+      x.lineWidth = 1.4;
+      x.strokeStyle = "#12212e";
+      for (var i = 0; i < rows.length; i++) {
+        var y0 = ty + i * rh;
+        x.strokeRect(tx, y0, tw, rh);
+        x.beginPath(); x.moveTo(tx + c1, y0); x.lineTo(tx + c1, y0 + rh); x.stroke();
+        x.font = "19px " + FONT;
+        x.fillStyle = "#51636f"; x.textAlign = "center";
+        x.fillText(rows[i][0], tx + c1 / 2, y0 + rh / 2 + 7);
+        x.fillStyle = "#12212e"; x.textAlign = "left";
+        x.font = (i === 3 ? "16.5px " : "20px ") + FONT;
+        x.fillText(rows[i][1], tx + c1 + 18, y0 + rh / 2 + 7);
+      }
+
+      var gy = ty + rows.length * rh + 44;
+      x.textAlign = "left";
+      x.font = "bold 22px " + FONT;
+      x.fillStyle = "#12212e";
+      x.fillText("取样点位分布", 60, gy);
+
+      var cell = 54, gap = 8, boxW = cell * 3 + gap * 2;
+      var layerGap = 56;
+      var totalW = boxW * 3 + layerGap * 2;
+      var startX = (W - totalW) / 2;
+      var gridTop = gy + 20;
+
+      var hit = {};
+      var zs = rec.zones || [];
+      for (var z = 0; z < zs.length; z++) hit[zs[z]] = true;
+
+      for (var r = 0; r < 3; r++) {
+        var rowLetter = ZONE_ROWS[r];
+        var bx = startX + r * (boxW + layerGap);
+        x.textAlign = "center";
+        x.font = "bold 18px " + FONT;
+        x.fillStyle = "#1f4e79";
+        x.fillText(ZONE_ROW_NAME[rowLetter] + "（" + rowLetter + "）", bx + boxW / 2, gridTop + 16);
+
+        for (var n = 1; n <= 9; n++) {
+          var cc = (n - 1) % 3, rr = Math.floor((n - 1) / 3);
+          var px = bx + cc * (cell + gap);
+          var py = gridTop + 30 + rr * (cell + gap);
+          var on = !!hit[rowLetter + n];
+          x.fillStyle = on ? "#a5281f" : "#ffffff";
+          x.fillRect(px, py, cell, cell);
+          x.strokeStyle = on ? "#a5281f" : "#9fb0bd";
+          x.lineWidth = 1.4;
+          x.strokeRect(px, py, cell, cell);
+          x.fillStyle = on ? "#ffffff" : "#8394a0";
+          x.font = (on ? "bold 22px " : "19px ") + FONT;
+          x.textAlign = "center";
+          x.fillText(String(n), px + cell / 2, py + cell / 2 + 8);
+        }
+      }
+
+      var zy = gridTop + 30 + 3 * cell + 2 * gap + 34;
+      var parts = [];
+      for (var k = 0; k < 3; k++) {
+        parts.push(ZONE_ROW_NAME[ZONE_ROWS[k]] + " " + zs[k * 3] + " " + zs[k * 3 + 1] + " " + zs[k * 3 + 2]);
+      }
+      x.textAlign = "center";
+      x.font = "bold 21px " + FONT;
+      x.fillStyle = "#12212e";
+      x.fillText(parts.join("　｜　"), W / 2, zy);
+
+      var by = zy + 26, bh = 96;
+      x.fillStyle = "#f5f8fa";
+      x.fillRect(60, by, W - 120, bh);
+      x.strokeStyle = "#d3dbe2"; x.lineWidth = 1;
+      x.strokeRect(60, by, W - 120, bh);
+      x.textAlign = "left";
+      x.font = "17px " + FONT;
+      x.fillStyle = "#51636f";
+      x.fillText("取样要求：每点位取 3 个样品，共 27 个样品；样品表面用 0.25mm 及以下粒度磨光机打磨，", 76, by + 34);
+      x.fillText("每样检测不少于 10 秒，读数稳定后拍照上传，取 27 个样品平均值作为结算依据。", 76, by + 62);
+
+      x.textAlign = "center";
+      x.font = "16px " + FONT;
+      x.fillStyle = "#8394a0";
+      x.fillText("本单由系统随机生成，点位不可更改 · 生成时间：" + (rec.time || ""), W / 2, H - 46);
+
+      return cv;
+    }
+
+    function downloadDrawImg(rec) {
+      if (!rec) return;
+      try {
+        var cv = buildDrawCanvas(rec);
+        var url = cv.toDataURL("image/png");
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "抽号留痕_" + String(rec.date || "").replace(/-/g, "") + "_" + (rec.carNo || "无车号") + "_" + (rec.no || "") + ".png";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { if (a.parentNode) document.body.removeChild(a); }, 1500);
+        toast("图片已下载，去相册或下载目录找");
+      } catch (e) {
+        toast("生成图片失败：" + (e && e.message ? e.message : "浏览器不支持"));
+      }
+    }
+
+    function buildDrawXls(list) {
+      var h = "<html><head><meta charset='utf-8'><title>抽号汇总</title><style>" +
+        "td,th{border:0.5pt solid #000000;padding:4px 6px;font-family:SimSun;font-size:10pt;text-align:center;mso-number-format:'\\@'}" +
+        "th{background:#F2F2F2;font-weight:bold}" +
+        "</style></head><body><table>";
+      h += "<tr><th>序号</th><th>抽号编号</th><th>日期</th><th>抽取时间</th><th>车号</th><th>供货单位</th><th>料型</th><th>上层点位</th><th>中层点位</th><th>下层点位</th><th>点位数</th><th>样品数</th></tr>";
+      for (var i = 0; i < list.length; i++) {
+        var d = list[i] || {};
+        var z = d.zones || [];
+        h += "<tr>";
+        h += "<td>" + (i + 1) + "</td>";
+        h += "<td>" + esc(d.no || "") + "</td>";
+        h += "<td>" + esc(d.date || "") + "</td>";
+        h += "<td>" + esc(d.time || "") + "</td>";
+        h += "<td>" + esc(d.carNo || "") + "</td>";
+        h += "<td>" + esc(d.supplier || "") + "</td>";
+        h += "<td>" + esc(d.material || "含钼生铁") + "</td>";
+        h += "<td>" + esc(z.slice(0, 3).join(" ")) + "</td>";
+        h += "<td>" + esc(z.slice(3, 6).join(" ")) + "</td>";
+        h += "<td>" + esc(z.slice(6, 9).join(" ")) + "</td>";
+        h += "<td>" + z.length + "</td>";
+        h += "<td>" + (z.length * 3) + "</td>";
+        h += "</tr>";
+      }
+      h += "</table></body></html>";
+      return h;
+    }
+
     /* ================= 页签 ================= */
     function switchTab(name) {
-      ["entry", "ledger", "setting"].forEach(function (k) {
+      ["entry", "ledger", "setting", "draw"].forEach(function (k) {
         var btn = $("tabbtn-" + k);
         var panel = $("panel-" + k);
         var on = k === name;
@@ -1137,6 +1507,7 @@
       });
       if (name === "ledger") renderLedger();
       if (name === "setting") renderStaff();
+      if (name === "draw") renderDraws();
       window.scrollTo(0, 0);
     }
 
@@ -1776,6 +2147,7 @@
       $("tabbtn-entry").addEventListener("click", function () { switchTab("entry"); });
       $("tabbtn-ledger").addEventListener("click", function () { switchTab("ledger"); });
       $("tabbtn-setting").addEventListener("click", function () { switchTab("setting"); });
+      $("tabbtn-draw").addEventListener("click", function () { switchTab("draw"); });
 
       $("btnAddSample").addEventListener("click", function () {
         if (sampleCount >= MAX_SAMPLES) { toast("最多 " + MAX_SAMPLES + " 个样品"); return; }
@@ -1894,6 +2266,47 @@
         $("authMask").classList.add("is-off");
         renderWho();
         toast("离线模式：数据只存本机，登录后自动补传");
+      });
+
+      /* ---- 随机抽号 ---- */
+      $("btnDraw").addEventListener("click", function () { doDraw(false); });
+      $("btnDrawAgain").addEventListener("click", function () { doDraw(true); });
+      $("btnDrawImg").addEventListener("click", function () { downloadDrawImg(drawState); });
+      $("btnDrawXls").addEventListener("click", function () {
+        var all = loadDraws();
+        if (!all.length) { toast("还没有抽号记录"); return; }
+        download(buildDrawXls(all), "抽号汇总_" + todayStr() + ".xls", "application/vnd.ms-excel;charset=utf-8");
+      });
+      $("btnDrawImgAll").addEventListener("click", function () {
+        var all = loadDraws();
+        if (!all.length) { toast("还没有抽号记录"); return; }
+        toast("逐条下载 " + all.length + " 张，稍等");
+        var i = 0;
+        (function next() {
+          if (i >= all.length) { toast("已全部下载"); return; }
+          downloadDrawImg(all[i]);
+          i++;
+          setTimeout(next, 700);
+        })();
+      });
+      $("drawList").addEventListener("click", function (ev) {
+        var t = ev.target;
+        if (!t || !t.getAttribute) return;
+        var idImg = t.getAttribute("data-img");
+        var idDel = t.getAttribute("data-del");
+        if (idImg) {
+          var all = loadDraws(), rec = null;
+          for (var i = 0; i < all.length; i++) if (all[i].id === idImg) rec = all[i];
+          if (rec) downloadDrawImg(rec);
+          return;
+        }
+        if (idDel) {
+          if (!confirm("删除这条抽号记录？")) return;
+          var arr = loadDraws().filter(function (x) { return x.id !== idDel; });
+          saveDraws(arr);
+          renderDraws();
+          toast("已删除");
+        }
       });
 
       var bc = $("btnCopyPwdSql");
