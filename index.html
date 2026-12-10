@@ -596,7 +596,7 @@
   <!-- ============ 随机抽号 ============ -->
   <section class="panel" id="panel-draw" role="tabpanel" aria-labelledby="tabbtn-draw">
     <div class="card">
-      <div class="card-hd"><h2>随机抽号</h2><span class="hint">九宫格取样点位</span></div>
+      <div class="card-hd"><h2>取样抽号</h2><span class="hint">九宫格取样点位</span></div>
       <div class="card-bd">
         <p class="note is-warn" id="drawSetup" style="display:none">
           <b>云端抽号表还没建</b>，抽号记录暂时存不进去。
@@ -609,9 +609,9 @@
           <label class="fld"><span>料型</span><input type="text" id="dMaterial" value="含钼生铁"></label>
         </div>
         <div class="actions">
-          <button class="btn btn-primary" type="button" id="btnDraw">随机抽取 9 个点位</button>
-          <button class="btn" type="button" id="btnDrawAgain" style="display:none">重新抽取</button>
+          <button class="btn btn-primary" type="button" id="btnDraw">抽取 9 个取样点位</button>
         </div>
+        <p class="note">每车只抽一次。下载留痕图片后结果自动清空，才能抽下一车；要再下这张图，去下面「抽号记录」里找。</p>
       </div>
     </div>
 
@@ -624,6 +624,7 @@
         <div class="actions" style="margin-top:12px">
           <button class="btn btn-primary" type="button" id="btnDrawImg">生成留痕图片并下载</button>
         </div>
+        <p class="note">下载后本卡片会自动清空，防止和下一车混。要再下这张图，去下面「抽号记录」点「图片」。</p>
         <div id="drawCanvasBox"></div>
       </div>
     </div>
@@ -1367,8 +1368,9 @@
       });
     }
 
-    function doDraw(isAgain) {
+    function doDraw() {
       if (!cloud.user) { toast("请先登录再抽号"); return; }
+      if (drawState) { toast("这车的留痕图还没下载，先下载再抽下一车"); return; }
       var carNo = String($("dCarNo").value || "").trim();
       var supplier = String($("dSupplier").value || "").trim();
       var material = String($("dMaterial").value || "").trim() || "含钼生铁";
@@ -1409,10 +1411,9 @@
         $("drawZones").innerHTML = parts.join("");
         $("drawInfo").textContent = "车号 " + carNo + " · " + (supplier || "未填供货单位") + " · " + material +
           " · 9 个点位 × 每点位 3 个样品 = 27 个样品";
-        $("btnDrawAgain").style.display = "";
         $("drawCanvasBox").innerHTML = "";
         renderDraws();
-        toast(isAgain ? "已重新抽取，已存云端" : "已抽取，已存云端");
+        toast("已抽取并存档，共 9 个点位");
       }).catch(function (e) {
         btn.disabled = false;
         if (isNoTableErr(e)) showDrawSetup();
@@ -1738,7 +1739,19 @@
       return cv;
     }
 
-    function downloadDrawImg(rec) {
+    function clearDrawResult() {
+      drawState = null;
+      $("drawResult").style.display = "none";
+      $("drawGridBox").innerHTML = "";
+      $("drawZones").innerHTML = "";
+      $("drawNo").textContent = "";
+      $("drawInfo").textContent = "";
+      $("drawCanvasBox").innerHTML = "";
+      $("dCarNo").value = "";
+      $("dSupplier").value = "";
+    }
+
+    function downloadDrawImg(rec, clearAfter) {
       if (!rec) return;
       try {
         var cv = buildDrawCanvas(rec);
@@ -1750,7 +1763,12 @@
         document.body.appendChild(a);
         a.click();
         setTimeout(function () { if (a.parentNode) document.body.removeChild(a); }, 1500);
-        toast("图片已下载，去相册或下载目录找");
+        if (clearAfter) {
+          clearDrawResult();
+          toast("图片已下载，本车结果已清空，可以抽下一车");
+        } else {
+          toast("图片已下载，去相册或下载目录找");
+        }
       } catch (e) {
         toast("生成图片失败：" + (e && e.message ? e.message : "浏览器不支持"));
       }
@@ -2563,9 +2581,11 @@
           window.open("https://supabase.com/dashboard/project/gniwmbfpntgqguubxwwj/sql/new", "_blank", "noopener");
         }, 500);
       });
-      $("btnDraw").addEventListener("click", function () { doDraw(false); });
-      $("btnDrawAgain").addEventListener("click", function () { doDraw(true); });
-      $("btnDrawImg").addEventListener("click", function () { downloadDrawImg(drawState); });
+      $("btnDraw").addEventListener("click", function () { doDraw(); });
+      $("btnDrawImg").addEventListener("click", function () {
+        if (!drawState) { toast("先抽号"); return; }
+        downloadDrawImg(drawState, true);
+      });
       $("btnTestDraw").addEventListener("click", function () { doTestDraw(); });
       $("btnTestCopy").addEventListener("click", copyTestNos);
       $("btnTestImg").addEventListener("click", downloadTestImg);
@@ -2621,7 +2641,7 @@
         if (idImg) {
           var rec = null;
           for (var i = 0; i < drawCache.length; i++) if (drawCache[i].id === idImg) rec = drawCache[i];
-          if (rec) downloadDrawImg(rec);
+          if (rec) downloadDrawImg(rec, !!(drawState && drawState.id === rec.id));
           return;
         }
         if (idDel) {
