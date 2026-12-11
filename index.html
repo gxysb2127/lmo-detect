@@ -173,6 +173,8 @@
   .staff-tb .tag.admin{background:rgba(255,214,140,.35);color:#8a5a00}
   .staff-tb .tag.ok{background:rgba(26,107,79,.12);color:#1a6b4f}
   .staff-tb .tag.wait{background:rgba(192,57,43,.12);color:#b03a2e}
+  .staff-tb .tag.plain{background:var(--accent-soft);color:var(--accent)}
+  .staff-tb td.tx{white-space:pre-wrap;word-break:break-word;min-width:180px;font-size:12.5px;line-height:1.5}
   .staff-tb .mini{border:1px solid var(--line);background:#fff;color:var(--accent);border-radius:6px;padding:4px 9px;font-size:12.5px;font-family:inherit;cursor:pointer;margin-right:6px}
   .staff-tb .mini:active{background:#eef4fa}
   .staff-tb .mini.ok{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -430,6 +432,7 @@
   <div class="wrap" role="tablist">
     <button role="tab" id="tabbtn-entry" aria-controls="panel-entry" aria-selected="true">数据录入</button>
     <button role="tab" id="tabbtn-ledger" aria-controls="panel-ledger" aria-selected="false">检测台账</button>
+    <button role="tab" id="tabbtn-shift" aria-controls="panel-shift" aria-selected="false">交接班</button>
     <button role="tab" id="tabbtn-setting" aria-controls="panel-setting" aria-selected="false">设置与导出</button>
     <button role="tab" id="tabbtn-draw" aria-controls="panel-draw" aria-selected="false">随机抽号</button>
   </div>
@@ -520,6 +523,74 @@
       <div class="ledger-sum" id="ledgerSum"></div>
       <div id="ledgerList"></div>
     </div>
+  </section>
+
+  <!-- ============ 交接班 ============ -->
+  <section class="panel" id="panel-shift" role="tabpanel" aria-labelledby="tabbtn-shift">
+
+    <div class="card">
+      <div class="card-hd"><h2>本班交接填报</h2><span class="hint" id="shiftNowHint"></span></div>
+      <div class="card-bd">
+        <p class="note is-warn" id="shiftSetup" style="display:none">
+          <b>云端交接表还没建</b>，交接记录暂时存不进去。
+          <button class="btn btn-sm" type="button" id="btnShiftSetupOne" style="margin-left:8px">复制建表语句</button>
+        </p>
+        <p class="note">白班 08:00—17:30，值班 17:30—次日 08:00。下班前把本班情况写清楚，接班人签了名才算交完；没填的班次系统会记成漏交接。</p>
+        <div class="setting-row">
+          <label class="fld"><span>班次日期 <b class="req">*</b></span><input type="date" id="sfDate"></label>
+          <label class="fld"><span>班次 <b class="req">*</b></span>
+            <select id="sfType">
+              <option value="白班">白班（08:00—17:30）</option>
+              <option value="值班">值班（17:30—次日 08:00）</option>
+            </select>
+          </label>
+          <label class="fld"><span>交接班时间</span><input type="time" id="sfTime"></label>
+        </div>
+        <label class="fld" style="margin-bottom:12px">
+          <span>交接班记事 <b class="req">*</b></span>
+          <textarea id="sfContent" rows="6" placeholder="设备运行情况、料场及卸车情况、待处理事项、异常及处理进度、下一班注意事项……"></textarea>
+        </label>
+        <div class="setting-row" style="margin-bottom:8px">
+          <label class="fld"><span>交接人 <b class="req">*</b></span><input type="text" id="sfFrom" list="shiftNames" autocomplete="off" placeholder="本班值班人"></label>
+          <label class="fld"><span>接班人 <b class="req">*</b></span><input type="text" id="sfTo" list="shiftNames" autocomplete="off" placeholder="下一班值班人"></label>
+        </div>
+        <datalist id="shiftNames"></datalist>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" id="btnShiftSave">提交本班交接</button>
+          <button class="btn" type="button" id="btnShiftClear">清空重填</button>
+          <span class="spacer"></span>
+          <span class="hint" id="shiftEditHint"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><h2>交接记录</h2><span class="hint" id="shiftCount"></span></div>
+      <div class="card-bd">
+        <div class="setting-row">
+          <label class="fld"><span>起始日期</span><input type="date" id="shiftFrom"></label>
+          <label class="fld"><span>截止日期</span><input type="date" id="shiftTo"></label>
+          <div class="actions" style="flex:0 0 auto;padding-bottom:2px">
+            <button class="btn btn-sm" type="button" id="btnShiftQuery">查询</button>
+            <button class="btn btn-sm" type="button" id="btnShiftXls">导出交接台账</button>
+          </div>
+        </div>
+        <div id="shiftList"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><h2>交接检查台账</h2><span class="hint" id="shiftCheckCount"></span></div>
+      <div class="card-bd">
+        <div class="actions" style="margin-bottom:12px">
+          <button class="btn btn-primary" type="button" id="btnShiftCheck">检查最近 7 天</button>
+          <button class="btn" type="button" id="btnShiftCheckXls">导出检查台账</button>
+        </div>
+        <p class="note">查六项：漏交接、内容过简、签名缺失、自交自接、交接时间异常、交接链条断裂（白班接班人 ≠ 值班交接人，或值班接班人 ≠ 次日白班交接人）。查出问题当场就在本子上，不用等周末翻记录。</p>
+        <div id="shiftCheckList"><p class="note">点上面「检查最近 7 天」开始检查。</p></div>
+      </div>
+    </div>
+
   </section>
 
   <!-- ============ 设置 ============ -->
@@ -1804,7 +1875,7 @@
 
     /* ================= 页签 ================= */
     function switchTab(name) {
-      ["entry", "ledger", "setting", "draw"].forEach(function (k) {
+      ["entry", "ledger", "shift", "setting", "draw"].forEach(function (k) {
         var btn = $("tabbtn-" + k);
         var panel = $("panel-" + k);
         var on = k === name;
@@ -1813,6 +1884,7 @@
       });
       if (name === "ledger") renderLedger();
       if (name === "setting") renderStaff();
+      if (name === "shift") renderShift();
       if (name === "draw") renderDraws();
       window.scrollTo(0, 0);
     }
@@ -2454,6 +2526,8 @@
       $("tabbtn-ledger").addEventListener("click", function () { switchTab("ledger"); });
       $("tabbtn-setting").addEventListener("click", function () { switchTab("setting"); });
       $("tabbtn-draw").addEventListener("click", function () { switchTab("draw"); });
+      $("tabbtn-shift").addEventListener("click", function () { switchTab("shift"); });
+      bindShift();
 
       $("btnAddSample").addEventListener("click", function () {
         if (sampleCount >= MAX_SAMPLES) { toast("最多 " + MAX_SAMPLES + " 个样品"); return; }
@@ -2931,6 +3005,753 @@
       if (tb && tb.offsetHeight) {
         document.documentElement.style.setProperty("--topbar-h", tb.offsetHeight + "px");
       }
+    }
+
+    /* ================= 交接班 ================= */
+    var SHIFT_TABLE = "lmo_shift_handovers";
+    var SHIFT_CHK_TABLE = "lmo_shift_checks";
+    var shiftCache = [];
+    var shiftLoading = false;
+    var shiftChkCache = [];
+
+    var SHIFT_SQL = [
+      "create table if not exists lmo_shift_handovers(",
+      "  id text primary key,",
+      "  user_id uuid references users(id) on delete set null,",
+      "  shift_date date not null,",
+      "  shift_type text not null,",
+      "  content text,",
+      "  handover_person text,",
+      "  receiver_person text,",
+      "  handover_time text,",
+      "  created_by text,",
+      "  updated_at timestamptz default now(),",
+      "  created_at timestamptz default now()",
+      ");",
+      "create unique index if not exists lmo_shift_handovers_uk on lmo_shift_handovers(shift_date, shift_type);",
+      "alter table lmo_shift_handovers enable row level security;",
+      "drop policy if exists lmo_shift_handovers_r on lmo_shift_handovers;",
+      "drop policy if exists lmo_shift_handovers_w on lmo_shift_handovers;",
+      "drop policy if exists lmo_shift_handovers_u on lmo_shift_handovers;",
+      "drop policy if exists lmo_shift_handovers_d on lmo_shift_handovers;",
+      "create policy lmo_shift_handovers_r on lmo_shift_handovers for select using(auth.uid() is not null);",
+      "create policy lmo_shift_handovers_w on lmo_shift_handovers for insert with check(auth.uid() is not null);",
+      "create policy lmo_shift_handovers_u on lmo_shift_handovers for update using(auth.uid() is not null) with check(auth.uid() is not null);",
+      "create policy lmo_shift_handovers_d on lmo_shift_handovers for delete using(auth.uid() in(select id from users where role='admin' and approved=true));",
+      "create table if not exists lmo_shift_checks(",
+      "  id text primary key,",
+      "  user_id uuid references users(id) on delete set null,",
+      "  check_date date not null,",
+      "  shift_date date not null,",
+      "  shift_type text not null,",
+      "  check_type text,",
+      "  item text not null,",
+      "  level text,",
+      "  issue text,",
+      "  rectify_status text,",
+      "  rectify_note text,",
+      "  checker text,",
+      "  created_by text,",
+      "  updated_at timestamptz default now(),",
+      "  created_at timestamptz default now()",
+      ");",
+      "create unique index if not exists lmo_shift_checks_uk on lmo_shift_checks(shift_date, shift_type, item);",
+      "alter table lmo_shift_checks enable row level security;",
+      "drop policy if exists lmo_shift_checks_r on lmo_shift_checks;",
+      "drop policy if exists lmo_shift_checks_w on lmo_shift_checks;",
+      "drop policy if exists lmo_shift_checks_u on lmo_shift_checks;",
+      "drop policy if exists lmo_shift_checks_d on lmo_shift_checks;",
+      "create policy lmo_shift_checks_r on lmo_shift_checks for select using(auth.uid() is not null);",
+      "create policy lmo_shift_checks_w on lmo_shift_checks for insert with check(auth.uid() is not null);",
+      "create policy lmo_shift_checks_u on lmo_shift_checks for update using(auth.uid() is not null) with check(auth.uid() is not null);",
+      "create policy lmo_shift_checks_d on lmo_shift_checks for delete using(auth.uid() in(select id from users where role='admin' and approved=true));"
+    ].join("\n");
+
+    function shiftPad(n) { return (n < 10 ? "0" : "") + n; }
+
+    function shiftDs(d) {
+      return d.getFullYear() + "-" + shiftPad(d.getMonth() + 1) + "-" + shiftPad(d.getDate());
+    }
+
+    function shiftSuggest() {
+      var n = new Date();
+      var mins = n.getHours() * 60 + n.getMinutes();
+      var tm = shiftPad(n.getHours()) + ":" + shiftPad(n.getMinutes());
+      if (mins >= 480 && mins < 1050) return { date: shiftDs(n), type: "白班", time: tm };
+      if (mins >= 1050) return { date: shiftDs(n), type: "值班", time: tm };
+      var y = new Date(n.getTime() - 86400000);
+      return { date: shiftDs(y), type: "值班", time: tm };
+    }
+
+    function shiftEndAt(dateStr, type) {
+      var p = String(dateStr || "").split("-");
+      var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 0, 0, 0, 0);
+      if (type === "白班") { d.setHours(17, 30, 0, 0); }
+      else { d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0); }
+      return d;
+    }
+
+    function shiftKey(dateStr, type) { return String(dateStr) + "|" + String(type); }
+
+    function shiftNextDay(dateStr) {
+      var p = String(dateStr || "").split("-");
+      var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 0, 0, 0, 0);
+      d.setDate(d.getDate() + 1);
+      return shiftDs(d);
+    }
+
+    function fromShiftRow(r) {
+      return {
+        id: r.id,
+        date: r.shift_date || "",
+        type: r.shift_type || "",
+        content: r.content || "",
+        from: r.handover_person || "",
+        to: r.receiver_person || "",
+        time: r.handover_time || "",
+        createdBy: r.created_by || "",
+        at: r.created_at || ""
+      };
+    }
+
+    function isNoTableErrShift(e) {
+      var code = e && e.data && (e.data.code || e.data.error_code);
+      var msg = String((e && e.message) || "");
+      return code === "PGRST205" || code === "42P01" ||
+        /lmo_shift_|Could not find the table|relation .* does not exist/i.test(msg);
+    }
+
+    function shiftApiList() {
+      return withRefresh(function () {
+        return api("/rest/v1/" + SHIFT_TABLE + "?select=*&order=shift_date.desc,shift_type.desc&limit=3000");
+      });
+    }
+
+    function shiftApiSave(rec) {
+      return withRefresh(function () {
+        return api("/rest/v1/" + SHIFT_TABLE + "?on_conflict=shift_date,shift_type", {
+          method: "POST",
+          prefer: "resolution=merge-duplicates,return=minimal",
+          body: [{
+            id: rec.id,
+            user_id: (cloud.user && cloud.user.id) || null,
+            shift_date: rec.date,
+            shift_type: rec.type,
+            content: rec.content,
+            handover_person: rec.from,
+            receiver_person: rec.to,
+            handover_time: rec.time,
+            created_by: rec.createdBy
+          }]
+        });
+      });
+    }
+
+    function shiftApiDel(id) {
+      return withRefresh(function () {
+        return api("/rest/v1/" + SHIFT_TABLE + "?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+      });
+    }
+
+    function shiftChkApiList() {
+      return withRefresh(function () {
+        return api("/rest/v1/" + SHIFT_CHK_TABLE + "?select=*&order=shift_date.desc,shift_type.desc&limit=3000");
+      });
+    }
+
+    function shiftChkApiSave(rows) {
+      if (!rows || !rows.length) return Promise.resolve(null);
+      return withRefresh(function () {
+        return api("/rest/v1/" + SHIFT_CHK_TABLE + "?on_conflict=shift_date,shift_type,item", {
+          method: "POST",
+          prefer: "resolution=merge-duplicates,return=minimal",
+          body: rows
+        });
+      });
+    }
+
+    function shiftChkApiPatch(id, patch) {
+      return withRefresh(function () {
+        return api("/rest/v1/" + SHIFT_CHK_TABLE + "?id=eq." + encodeURIComponent(id), {
+          method: "PATCH",
+          prefer: "return=minimal",
+          body: patch
+        });
+      });
+    }
+
+    function showShiftSetup() { var b = $("shiftSetup"); if (b) b.style.display = ""; }
+    function hideShiftSetup() { var b = $("shiftSetup"); if (b) b.style.display = "none"; }
+
+    function copyShiftSql() {
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = SHIFT_SQL;
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        toast(ok ? "已复制建表语句，去 Supabase 页面粘贴执行" : "复制失败，请手动选中");
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(SHIFT_SQL).then(function () {
+          toast("已复制建表语句，去 Supabase 页面粘贴执行");
+        }).catch(fallback);
+      } else { fallback(); }
+    }
+
+    function closestBtn(el) {
+      while (el && el !== document) {
+        if (el.tagName === "BUTTON") return el;
+        el = el.parentNode;
+      }
+      return null;
+    }
+
+    /* ---------- 检查规则 ---------- */
+    function shiftExpected(days) {
+      var out = [];
+      var t = new Date();
+      t.setHours(0, 0, 0, 0);
+      for (var i = days - 1; i >= 0; i--) {
+        var d = new Date(t.getTime() - i * 86400000);
+        var ds = shiftDs(d);
+        out.push({ date: ds, type: "白班" });
+        out.push({ date: ds, type: "值班" });
+      }
+      return out;
+    }
+
+    function shiftRunCheck(days) {
+      var map = {};
+      for (var i = 0; i < shiftCache.length; i++) {
+        map[shiftKey(shiftCache[i].date, shiftCache[i].type)] = shiftCache[i];
+      }
+      var exp = shiftExpected(days);
+      var now = new Date();
+      var out = [];
+
+      function add(dateStr, type, item, level, issue) {
+        out.push({ date: dateStr, type: type, item: item, level: level, issue: issue });
+      }
+
+      for (var k = 0; k < exp.length; k++) {
+        var e = exp[k];
+        var rec = map[shiftKey(e.date, e.type)];
+        var end = shiftEndAt(e.date, e.type);
+        var lateH = Math.floor((now.getTime() - end.getTime()) / 3600000);
+
+        if (!rec) {
+          if (lateH >= 2) {
+            add(e.date, e.type, "漏交接", "严重", "本班次没有交接记录，已超过应交时间 " + lateH + " 小时");
+          }
+          continue;
+        }
+
+        var plain = String(rec.content || "").replace(/\s/g, "");
+        if (plain.length < 10) {
+          add(e.date, e.type, "内容过简", "提示", "交接记事只有 " + plain.length + " 个字，交代不清");
+        }
+        if (!rec.from || !rec.to) {
+          add(e.date, e.type, "签名缺失", "严重", "交接人或接班人未填写");
+        } else if (rec.from === rec.to) {
+          add(e.date, e.type, "自交自接", "严重", "交接人和接班人是同一人（" + rec.from + "）");
+        }
+        var tm = String(rec.time || "");
+        if (/^\d{1,2}:\d{2}$/.test(tm)) {
+          var pp = tm.split(":");
+          var mins = Number(pp[0]) * 60 + Number(pp[1]);
+          if (e.type === "白班") {
+            if (mins < 1020 || mins > 1140) {
+              add(e.date, e.type, "交接时间异常", "提示", "白班交接时间 " + tm + "，正常应在 17:00—19:00 之间");
+            }
+          } else {
+            if (mins >= 540 && mins <= 1020) {
+              add(e.date, e.type, "交接时间异常", "提示", "值班交接时间 " + tm + "，应在 17:30 之后或次日 09:00 之前");
+            }
+          }
+        }
+      }
+
+      for (var j = 0; j < exp.length; j++) {
+        var d0 = exp[j];
+        if (d0.type !== "白班") continue;
+        var dayRec = map[shiftKey(d0.date, "白班")];
+        var nightRec = map[shiftKey(d0.date, "值班")];
+        var nextRec = map[shiftKey(shiftNextDay(d0.date), "白班")];
+        if (dayRec && nightRec && dayRec.to && nightRec.from && dayRec.to !== nightRec.from) {
+          add(d0.date, "白班", "交接链条断裂", "提示",
+            "白班接班人「" + dayRec.to + "」与当晚值班交接人「" + nightRec.from + "」对不上，中间可能漏了一手");
+        }
+        if (nightRec && nextRec && nightRec.to && nextRec.from && nightRec.to !== nextRec.from) {
+          add(d0.date, "值班", "交接链条断裂", "提示",
+            "值班接班人「" + nightRec.to + "」与次日白班交接人「" + nextRec.from + "」对不上，中间可能漏了一手");
+        }
+      }
+      return out;
+    }
+
+    /* ---------- 渲染 ---------- */
+    function paintShiftList() {
+      var box = $("shiftList");
+      if (!box) return;
+      var from = $("shiftFrom").value || "";
+      var to = $("shiftTo").value || "";
+      var list = shiftCache.filter(function (r) {
+        if (from && r.date < from) return false;
+        if (to && r.date > to) return false;
+        return true;
+      });
+      $("shiftCount").textContent = list.length ? "共 " + list.length + " 条" : "";
+      if (!list.length) {
+        box.innerHTML = "<p class='note'>这个日期段还没有交接记录。</p>";
+        return;
+      }
+      var h = "<table class='staff-tb'><tr><th>班次日期</th><th>班次</th><th>交接班记事</th><th>交接人</th><th>接班人</th><th>交接时间</th><th>操作</th></tr>";
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i];
+        h += "<tr>";
+        h += "<td class='em'>" + esc(r.date) + "</td>";
+        h += "<td><span class='tag plain'>" + esc(r.type) + "</span></td>";
+        h += "<td class='tx'>" + esc(r.content || "") + "</td>";
+        h += "<td>" + esc(r.from || "—") + "</td>";
+        h += "<td>" + esc(r.to || "—") + "</td>";
+        h += "<td class='em'>" + esc(r.time || "—") + "</td>";
+        h += "<td><button class='mini' type='button' data-sedit='" + esc(r.id) + "'>修改</button>" +
+          "<button class='mini' type='button' data-sdel='" + esc(r.id) + "'>删除</button></td>";
+        h += "</tr>";
+      }
+      h += "</table>";
+      box.innerHTML = h;
+    }
+
+    function paintShiftChecks() {
+      var box = $("shiftCheckList");
+      if (!box) return;
+      var list = shiftChkCache.slice().sort(function (a, b) {
+        var da = String(a.shift_date || ""), db = String(b.shift_date || "");
+        if (da !== db) return da < db ? 1 : -1;
+        var ta = String(a.shift_type || ""), tb = String(b.shift_type || "");
+        if (ta !== tb) return ta < tb ? 1 : -1;
+        return 0;
+      });
+      var pend = 0;
+      for (var q = 0; q < list.length; q++) {
+        if (list[q].rectify_status === "待整改" || !list[q].rectify_status) pend++;
+      }
+      $("shiftCheckCount").textContent = list.length
+        ? "共 " + list.length + " 条，待整改 " + pend + " 条"
+        : "";
+      if (!list.length) {
+        box.innerHTML = "<p class='note'>还没有检查记录。点上面「检查最近 7 天」跑一次。</p>";
+        return;
+      }
+      var h = "<table class='staff-tb'><tr><th>班次日期</th><th>班次</th><th>检查项</th><th>等级</th><th>问题描述</th><th>整改</th><th>操作</th></tr>";
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        var st = c.rectify_status || "待整改";
+        var lvTxt = c.level === "严重" ? "严重" : "提示";
+        h += "<tr>";
+        h += "<td class='em'>" + esc(c.shift_date) + "</td>";
+        h += "<td><span class='tag plain'>" + esc(c.shift_type) + "</span></td>";
+        h += "<td><b>" + esc(c.item) + "</b></td>";
+        h += "<td class='em' style='color:" + (c.level === "严重" ? "var(--bad)" : "var(--warn)") + "'>" + lvTxt + "</td>";
+        h += "<td class='tx'>" + esc(c.issue || "") + "</td>";
+        h += "<td class='em'>" + esc(st) +
+          (c.rectify_note ? "<br><span style='color:var(--ink-3)'>" + esc(c.rectify_note) + "</span>" : "") + "</td>";
+        h += "<td>";
+        if (st !== "已整改") h += "<button class='mini' type='button' data-fix='" + esc(c.id) + "'>已整改</button>";
+        if (st !== "无需整改") h += "<button class='mini' type='button' data-skip='" + esc(c.id) + "'>无需整改</button>";
+        h += "</td>";
+        h += "</tr>";
+      }
+      h += "</table>";
+      box.innerHTML = h;
+    }
+
+    function fillShiftNames() {
+      var box = $("shiftNames");
+      if (!box) return;
+      var seen = {}, names = [];
+      var me = (cloud.profile && cloud.profile.name) || "";
+      if (me) { seen[me] = 1; names.push(me); }
+      for (var i = 0; i < shiftCache.length; i++) {
+        var pair = [shiftCache[i].from, shiftCache[i].to];
+        for (var j = 0; j < pair.length; j++) {
+          var n = String(pair[j] || "").trim();
+          if (n && !seen[n]) { seen[n] = 1; names.push(n); }
+        }
+      }
+      box.innerHTML = names.map(function (n) {
+        return "<option value='" + esc(n) + "'></option>";
+      }).join("");
+    }
+
+    function fillShiftForm() {
+      var sg = shiftSuggest();
+      var dateEl = $("sfDate");
+      var typeEl = $("sfType");
+      if (!dateEl.value) dateEl.value = sg.date;
+      if (!typeEl.value) typeEl.value = sg.type;
+      if (!$("sfTime").value) $("sfTime").value = sg.time;
+
+      $("shiftNowHint").textContent = "现在属于 " + sg.date + " " + sg.type;
+
+      var d = dateEl.value, t = typeEl.value;
+      var hit = null;
+      for (var i = 0; i < shiftCache.length; i++) {
+        if (shiftCache[i].date === d && shiftCache[i].type === t) { hit = shiftCache[i]; break; }
+      }
+      var hint = $("shiftEditHint");
+      if (hit) {
+        hint.textContent = "本班已填报（" + (hit.createdBy || "—") + "），改完重新提交会覆盖";
+        $("sfContent").value = hit.content;
+        $("sfFrom").value = hit.from;
+        $("sfTo").value = hit.to;
+        $("sfTime").value = hit.time || sg.time;
+      } else {
+        hint.textContent = "本班还没填报";
+      }
+    }
+
+    function resetShiftForm(clearAll) {
+      $("sfContent").value = "";
+      $("sfFrom").value = "";
+      $("sfTo").value = "";
+      if (clearAll) {
+        var sg = shiftSuggest();
+        $("sfDate").value = sg.date;
+        $("sfType").value = sg.type;
+        $("sfTime").value = sg.time;
+        $("shiftEditHint").textContent = "";
+        return;
+      }
+      fillShiftForm();
+    }
+
+    /* ---------- 业务动作 ---------- */
+    function doShiftSave() {
+      if (!cloud.user) { toast("请先登录再提交交接"); return; }
+      var dateStr = String($("sfDate").value || "").trim();
+      var type = String($("sfType").value || "").trim();
+      var content = String($("sfContent").value || "").trim();
+      var from = String($("sfFrom").value || "").trim();
+      var to = String($("sfTo").value || "").trim();
+      var time = String($("sfTime").value || "").trim();
+
+      if (!dateStr) { toast("先选班次日期"); return; }
+      if (!content) { toast("交接班记事不能空"); $("sfContent").focus(); return; }
+      if (!from) { toast("填交接人"); $("sfFrom").focus(); return; }
+      if (!to) { toast("填接班人"); $("sfTo").focus(); return; }
+      if (from === to) { toast("交接人和接班人不能是同一个人"); $("sfTo").focus(); return; }
+
+      var old = null;
+      for (var i = 0; i < shiftCache.length; i++) {
+        if (shiftCache[i].date === dateStr && shiftCache[i].type === type) { old = shiftCache[i]; break; }
+      }
+      if (old && !confirm("「" + dateStr + " " + type + "」已经填过了，要覆盖吗？")) return;
+
+      var now = new Date();
+      var rec = {
+        id: old ? old.id : "sh" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        date: dateStr,
+        type: type,
+        content: content,
+        from: from,
+        to: to,
+        time: time || (shiftPad(now.getHours()) + ":" + shiftPad(now.getMinutes())),
+        createdBy: (cloud.profile && cloud.profile.name) || ""
+      };
+
+      var btn = $("btnShiftSave");
+      btn.disabled = true;
+      shiftApiSave(rec).then(function () {
+        btn.disabled = false;
+        toast("已提交 " + dateStr + " " + type);
+        $("sfContent").value = "";
+        return refreshShift();
+      }).catch(function (e) {
+        btn.disabled = false;
+        if (isNoTableErrShift(e)) showShiftSetup();
+        toast("提交失败：" + friendlyErr(e));
+      });
+    }
+
+    function loadShiftForEdit(id) {
+      var r = null;
+      for (var i = 0; i < shiftCache.length; i++) if (shiftCache[i].id === id) { r = shiftCache[i]; break; }
+      if (!r) return;
+      $("sfDate").value = r.date;
+      $("sfType").value = r.type;
+      $("sfContent").value = r.content;
+      $("sfFrom").value = r.from;
+      $("sfTo").value = r.to;
+      $("sfTime").value = r.time || "";
+      $("shiftEditHint").textContent = "正在修改 " + r.date + " " + r.type;
+      window.scrollTo(0, 0);
+      $("sfContent").focus();
+      toast("已载入，改完点「提交本班交接」");
+    }
+
+    function delShift(id) {
+      var r = null;
+      for (var i = 0; i < shiftCache.length; i++) if (shiftCache[i].id === id) { r = shiftCache[i]; break; }
+      if (!r) return;
+      if (!confirm("删掉「" + r.date + " " + r.type + "」这条交接记录？删了就算漏交接。")) return;
+      shiftApiDel(id).then(function () {
+        toast("已删除");
+        return refreshShift();
+      }).catch(function (e) { toast("删除失败：" + friendlyErr(e)); });
+    }
+
+    function doShiftCheck() {
+      if (!cloud.user) { toast("请先登录"); return; }
+      if (shiftLoading) return;
+      var btn = $("btnShiftCheck");
+      btn.disabled = true;
+      shiftApiList().then(function (rows) {
+        shiftCache = (rows || []).map(fromShiftRow);
+        hideShiftSetup();
+        var iss = shiftRunCheck(7);
+        if (!iss.length) {
+          btn.disabled = false;
+          $("shiftCheckCount").textContent = "";
+          $("shiftCheckList").innerHTML = "<p class='note is-ok'>最近 7 天交接齐全，没查出问题。</p>";
+          toast("最近 7 天交接齐全");
+          return null;
+        }
+        var today = todayStr();
+        var me = (cloud.profile && cloud.profile.name) || "";
+        var rowsToSave = iss.map(function (x) {
+          return {
+            id: "sc" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+            user_id: (cloud.user && cloud.user.id) || null,
+            check_date: today,
+            shift_date: x.date,
+            shift_type: x.type,
+            check_type: "自动",
+            item: x.item,
+            level: x.level,
+            issue: x.issue,
+            rectify_status: "待整改",
+            checker: me,
+            created_by: me
+          };
+        });
+        return shiftChkApiList().then(function (exist) {
+          var have = {};
+          (exist || []).forEach(function (x) {
+            have[x.shift_date + "|" + x.shift_type + "|" + x.item] = true;
+          });
+          var fresh = rowsToSave.filter(function (x) {
+            return !have[x.shift_date + "|" + x.shift_type + "|" + x.item];
+          });
+          return shiftChkApiSave(fresh);
+        }).then(function () {
+          return shiftChkApiList();
+        }).then(function (list) {
+          btn.disabled = false;
+          shiftChkCache = Array.isArray(list) ? list : [];
+          paintShiftChecks();
+          toast("查出 " + iss.length + " 条问题");
+        });
+      }).catch(function (e) {
+        btn.disabled = false;
+        if (isNoTableErrShift(e)) showShiftSetup();
+        toast("检查失败：" + friendlyErr(e));
+      });
+    }
+
+    function fixShiftCheck(id) {
+      var note = prompt("整改情况（比如：已补填完整、已向当事人核实并纠正）");
+      if (note === null) return;
+      note = String(note).trim();
+      if (!note) { toast("写一句整改情况再提交"); return; }
+      shiftChkApiPatch(id, { rectify_status: "已整改", rectify_note: note }).then(function () {
+        toast("已标记整改");
+        for (var i = 0; i < shiftChkCache.length; i++) {
+          if (shiftChkCache[i].id === id) {
+            shiftChkCache[i].rectify_status = "已整改";
+            shiftChkCache[i].rectify_note = note;
+          }
+        }
+        paintShiftChecks();
+      }).catch(function (e) { toast("保存失败：" + friendlyErr(e)); });
+    }
+
+    function skipShiftCheck(id) {
+      shiftChkApiPatch(id, { rectify_status: "无需整改" }).then(function () {
+        toast("已标记无需整改");
+        for (var i = 0; i < shiftChkCache.length; i++) {
+          if (shiftChkCache[i].id === id) shiftChkCache[i].rectify_status = "无需整改";
+        }
+        paintShiftChecks();
+      }).catch(function (e) { toast("保存失败：" + friendlyErr(e)); });
+    }
+
+    function refreshShift() {
+      var box = $("shiftList");
+      if (!box) return;
+      if (!cloud.user) {
+        box.innerHTML = "<p class='note'>登录后可以看到交接记录。</p>";
+        $("shiftCount").textContent = "";
+        return;
+      }
+      if (shiftLoading) return;
+      shiftLoading = true;
+      box.innerHTML = "<p class='note'>正在读取云端记录…</p>";
+      return shiftApiList().then(function (rows) {
+        shiftLoading = false;
+        shiftCache = (rows || []).map(fromShiftRow);
+        hideShiftSetup();
+        paintShiftList();
+        fillShiftNames();
+        fillShiftForm();
+        return shiftChkApiList().then(function (list) {
+          shiftChkCache = Array.isArray(list) ? list : [];
+          paintShiftChecks();
+        }).catch(function () {
+          shiftChkCache = [];
+          paintShiftChecks();
+        });
+      }).catch(function (e) {
+        shiftLoading = false;
+        if (isNoTableErrShift(e)) showShiftSetup();
+        box.innerHTML = "<p class='note bad'>读取失败：" + esc(friendlyErr(e)) + "</p>";
+      });
+    }
+
+    function renderShift() {
+      var sg = shiftSuggest();
+      $("shiftNowHint").textContent = "现在属于 " + sg.date + " " + sg.type;
+      if (!$("sfDate").value) {
+        $("sfDate").value = sg.date;
+        $("sfType").value = sg.type;
+        $("sfTime").value = sg.time;
+      }
+      if (!$("shiftFrom").value) {
+        var t = new Date();
+        t.setDate(t.getDate() - 13);
+        $("shiftFrom").value = shiftDs(t);
+        $("shiftTo").value = shiftDs(new Date());
+      }
+      refreshShift();
+    }
+
+    /* ---------- 导出 ---------- */
+    function buildShiftXls(rows) {
+      var head = ["序号", "班次日期", "班次", "交接班记事", "交接人", "接班人", "交接班时间", "填报人", "填报时间"];
+      var h = '<html><head><meta charset="utf-8"><style>' +
+        "table{border-collapse:collapse;font-family:SimSun,serif;font-size:10pt}" +
+        "th,td{border:1px solid #000;padding:3px 5px;mso-number-format:'\\@'}" +
+        "th{background:#eee;font-weight:bold;text-align:center}" +
+        "</style></head><body>";
+      h += "<table><tr>";
+      for (var i = 0; i < head.length; i++) h += "<th>" + head[i] + "</th>";
+      h += "</tr>";
+      for (var r = 0; r < rows.length; r++) {
+        var x = rows[r];
+        h += "<tr>";
+        h += "<td>" + (r + 1) + "</td>";
+        h += "<td>" + csvSafe(x.date) + "</td>";
+        h += "<td>" + csvSafe(x.type) + "</td>";
+        h += "<td>" + csvSafe(x.content) + "</td>";
+        h += "<td>" + csvSafe(x.from) + "</td>";
+        h += "<td>" + csvSafe(x.to) + "</td>";
+        h += "<td>" + csvSafe(x.time) + "</td>";
+        h += "<td>" + csvSafe(x.createdBy) + "</td>";
+        h += "<td>" + csvSafe(String(x.at || "").replace("T", " ").slice(0, 19)) + "</td>";
+        h += "</tr>";
+      }
+      h += "</table></body></html>";
+      return h;
+    }
+
+    function buildShiftChkXls(rows) {
+      var head = ["序号", "检查日期", "班次日期", "班次", "检查类型", "检查项", "等级", "问题描述", "整改状态", "整改说明", "检查人"];
+      var h = '<html><head><meta charset="utf-8"><style>' +
+        "table{border-collapse:collapse;font-family:SimSun,serif;font-size:10pt}" +
+        "th,td{border:1px solid #000;padding:3px 5px;mso-number-format:'\\@'}" +
+        "th{background:#eee;font-weight:bold;text-align:center}" +
+        "</style></head><body>";
+      h += "<table><tr>";
+      for (var i = 0; i < head.length; i++) h += "<th>" + head[i] + "</th>";
+      h += "</tr>";
+      for (var r = 0; r < rows.length; r++) {
+        var x = rows[r];
+        h += "<tr>";
+        h += "<td>" + (r + 1) + "</td>";
+        h += "<td>" + csvSafe(x.check_date) + "</td>";
+        h += "<td>" + csvSafe(x.shift_date) + "</td>";
+        h += "<td>" + csvSafe(x.shift_type) + "</td>";
+        h += "<td>" + csvSafe(x.check_type) + "</td>";
+        h += "<td>" + csvSafe(x.item) + "</td>";
+        h += "<td>" + csvSafe(x.level) + "</td>";
+        h += "<td>" + csvSafe(x.issue) + "</td>";
+        h += "<td>" + csvSafe(x.rectify_status) + "</td>";
+        h += "<td>" + csvSafe(x.rectify_note) + "</td>";
+        h += "<td>" + csvSafe(x.checker) + "</td>";
+        h += "</tr>";
+      }
+      h += "</table></body></html>";
+      return h;
+    }
+
+    /* ---------- 绑定 ---------- */
+    function bindShift() {
+      if (!$("btnShiftSave")) return;
+      $("btnShiftSave").addEventListener("click", doShiftSave);
+      $("btnShiftClear").addEventListener("click", function () { resetShiftForm(true); });
+      $("sfDate").addEventListener("change", function () { resetShiftForm(); });
+      $("sfType").addEventListener("change", function () { resetShiftForm(); });
+      $("btnShiftQuery").addEventListener("click", function () { paintShiftList(); });
+      $("btnShiftSetupOne").addEventListener("click", copyShiftSql);
+
+      $("btnShiftXls").addEventListener("click", function () {
+        var from = $("shiftFrom").value || "";
+        var to = $("shiftTo").value || "";
+        var rows = shiftCache.filter(function (r) {
+          if (from && r.date < from) return false;
+          if (to && r.date > to) return false;
+          return true;
+        });
+        if (!rows.length) { toast("没有可导出的记录"); return; }
+        rows.sort(function (a, b) {
+          if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+          return a.type < b.type ? -1 : 1;
+        });
+        download(buildShiftXls(rows),
+          "交接班记录_" + (from || "全部") + "_" + (to || todayStr()) + ".xls",
+          "application/vnd.ms-excel;charset=utf-8");
+      });
+
+      $("btnShiftCheck").addEventListener("click", doShiftCheck);
+
+      $("btnShiftCheckXls").addEventListener("click", function () {
+        if (!shiftChkCache.length) { toast("还没有检查记录"); return; }
+        download(buildShiftChkXls(shiftChkCache),
+          "交接检查台账_" + todayStr() + ".xls",
+          "application/vnd.ms-excel;charset=utf-8");
+      });
+
+      $("shiftList").addEventListener("click", function (ev) {
+        var b = closestBtn(ev.target);
+        if (!b) return;
+        var ed = b.getAttribute("data-sedit");
+        var dl = b.getAttribute("data-sdel");
+        if (ed) { loadShiftForEdit(ed); return; }
+        if (dl) { delShift(dl); return; }
+      });
+
+      $("shiftCheckList").addEventListener("click", function (ev) {
+        var b = closestBtn(ev.target);
+        if (!b) return;
+        var fx = b.getAttribute("data-fix");
+        var sk = b.getAttribute("data-skip");
+        if (fx) { fixShiftCheck(fx); return; }
+        if (sk) { skipShiftCheck(sk); return; }
+      });
     }
 
     function init() {
