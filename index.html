@@ -3064,7 +3064,19 @@
       "create policy lmo_shift_checks_r on lmo_shift_checks for select using(auth.uid() is not null);",
       "create policy lmo_shift_checks_w on lmo_shift_checks for insert with check(auth.uid() is not null);",
       "create policy lmo_shift_checks_u on lmo_shift_checks for update using(auth.uid() is not null) with check(auth.uid() is not null);",
-      "create policy lmo_shift_checks_d on lmo_shift_checks for delete using(auth.uid() in(select id from users where role='admin' and approved=true));"
+      "create policy lmo_shift_checks_d on lmo_shift_checks for delete using(auth.uid() in(select id from users where role='admin' and approved=true));",
+      "create or replace function lmo_shift_fetch(p_key text, p_days int default 7)",
+      "returns jsonb language plpgsql security definer set search_path = public",
+      "as $$",
+      "declare v jsonb;",
+      "begin",
+      "  if p_key is distinct from 'shift_2026_gxys' then raise exception 'forbidden'; end if;",
+      "  select coalesce(jsonb_agg(to_jsonb(t) order by t.shift_date, t.shift_type), '[]'::jsonb) into v",
+      "  from (select shift_date::text as shift_date, shift_type, content, handover_person, receiver_person, handover_time, created_by",
+      "        from lmo_shift_handovers where shift_date >= current_date - p_days) t;",
+      "  return v;",
+      "end $$;",
+      "grant execute on function lmo_shift_fetch(text, int) to anon, authenticated;"
     ].join("\n");
 
     function shiftPad(n) { return (n < 10 ? "0" : "") + n; }
